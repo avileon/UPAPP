@@ -21,8 +21,18 @@ www.appdate.co.il {
 }
 
 # The old address. Stickers, installed home-screen icons and notification
-# links still point here, so it keeps working — every path and query string
-# lands on the same place at the new domain.
+# links still point here: a browser opening a page is sent to the same path
+# and query string on the new domain. Everything else — the API calls of an
+# APK built before the move — is still served here, because a redirect would
+# turn its POSTs into failures.
 up.atar.co {
-	redir https://appdate.co.il{uri} permanent
+	encode zstd gzip
+
+	@page {
+		method GET
+		header Accept *text/html*
+	}
+	redir @page https://appdate.co.il{uri} 308
+
+	reverse_proxy 127.0.0.1:3000
 }
