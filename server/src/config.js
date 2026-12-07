@@ -195,7 +195,7 @@ export const config = {
     publicKey: process.env.VAPID_PUBLIC_KEY ?? '',
     privateKey: process.env.VAPID_PRIVATE_KEY ?? '',
     /** Where a push service should complain. Must be a mailto: or https: URL. */
-    subject: process.env.VAPID_SUBJECT ?? 'mailto:admin@up.atar.co',
+    subject: process.env.VAPID_SUBJECT ?? 'mailto:avi@vibit.co.il',
   },
 
   /**
@@ -211,7 +211,7 @@ export const config = {
   },
 
   /** Where the web app is reached from outside — what a venue QR points at. */
-  publicUrl: (process.env.PUBLIC_URL ?? 'https://up.atar.co').replace(/\/+$/, ''),
+  publicUrl: (process.env.PUBLIC_URL ?? 'https://appdate.co.il').replace(/\/+$/, ''),
 
   minimumAge: 18,
   maxPhotos: 4,
@@ -224,7 +224,7 @@ export const config = {
    * grace covers a message typed in the last second and a phone a few seconds
    * behind the server's clock.
    */
-  chatWindowSeconds: int('CHAT_WINDOW_SECONDS', 7 * 60),
+  chatWindowSeconds: int('CHAT_WINDOW_SECONDS', 10 * 60),
   chatGraceSeconds: 5,
 
   /**

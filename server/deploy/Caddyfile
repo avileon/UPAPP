@@ -1,10 +1,7 @@
-# HTTPS for up.atar.co, obtained and renewed without anyone thinking about it.
-#
-# Caddy talks to Let's Encrypt on first start and again before expiry. That is
-# the reason the DNS record for this name must be a plain A record pointing
-# here rather than a proxied one: the certificate is issued to this machine,
-# and this machine is what serves it.
-up.atar.co {
+# HTTPS for appdate.co.il (the app's home since 7.12.2026), obtained and
+# renewed by Caddy from Let's Encrypt. The DNS records (at mynames.co.il) must
+# be plain A records pointing here: the certificate is issued to this machine.
+appdate.co.il {
 	encode zstd gzip
 
 	# The app binds to localhost only — this is the only way in, which means
@@ -17,4 +14,15 @@ up.atar.co {
 			roll_keep 5
 		}
 	}
+}
+
+www.appdate.co.il {
+	redir https://appdate.co.il{uri} permanent
+}
+
+# The old address. Stickers, installed home-screen icons and notification
+# links still point here, so it keeps working — every path and query string
+# lands on the same place at the new domain.
+up.atar.co {
+	redir https://appdate.co.il{uri} permanent
 }

@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/l10n/app_strings.dart';
+import '../../../core/l10n/guide_strings.dart';
 import '../../../core/l10n/dating_strings.dart';
 import '../../../core/l10n/error_text.dart';
 import '../../../core/theme/palette.dart';
@@ -17,6 +18,7 @@ import '../../../state/app_scope.dart';
 import '../../../state/interaction_controller.dart';
 import '../../../state/live_controller.dart';
 import '../../../state/session_controller.dart';
+import '../../components/first_time_hint.dart';
 import '../../components/common.dart';
 import '../../components/note_field.dart';
 import '../../components/radar_view.dart';
@@ -84,6 +86,7 @@ class HomeTab extends StatelessWidget {
                     children: <Widget>[
                       _StatusRow(isLive: live.isLive),
                       const SizedBox(height: Insets.md),
+                      FirstTimeHint(id: 'home', text: s.hintHome),
                       if (!live.isLive && live.endedVenue != null) ...<Widget>[
                         _EndedVenueBanner(
                           name: live.endedVenue!.venueName.isEmpty
@@ -218,6 +221,7 @@ class _LiveRoom extends StatelessWidget {
         children: <Widget>[
           const _StatusRow(isLive: true),
           const SizedBox(height: Insets.sm),
+          FirstTimeHint(id: 'room', text: s.hintRoom, icon: Icons.people_alt_outlined),
           Text.rich(
             TextSpan(
               children: <InlineSpan>[

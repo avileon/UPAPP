@@ -394,6 +394,34 @@ export class Store {
     return { found: true, previous: current.logo_key ?? null };
   }
 
+  // -- coaster QR links -----------------------------------------------------
+
+  listQrLinks() {
+    return this.db.prepare(`SELECT * FROM qr_links ORDER BY n`).all();
+  }
+
+  findQrLink(n) {
+    return this.db.prepare(`SELECT * FROM qr_links WHERE n = ?`).get(n) ?? null;
+  }
+
+  /** Points one number at a place or a URL; both null clears it (scans kept). */
+  setQrLink(n, { venue = null, url = null, label = null }) {
+    this.db
+      .prepare(
+        `INSERT INTO qr_links (n, venue, url, label, updated_at) VALUES (?, ?, ?, ?, ?)
+         ON CONFLICT(n) DO UPDATE SET venue = excluded.venue, url = excluded.url,
+           label = excluded.label, updated_at = excluded.updated_at`,
+      )
+      .run(n, venue, url, label, nowIso());
+    return this.findQrLink(n);
+  }
+
+  countQrScan(n) {
+    this.db
+      .prepare(`UPDATE qr_links SET scans = scans + 1, last_scan_at = ? WHERE n = ?`)
+      .run(nowIso(), n);
+  }
+
   deleteVenue(code) {
     return this.db.prepare(`DELETE FROM venues WHERE code = ?`).run(code).changes > 0;
   }

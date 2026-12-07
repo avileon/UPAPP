@@ -74,8 +74,8 @@ export function sendMail(settings, { subject, text }, timeoutMs = 20_000) {
   // [what to send, the reply code it must get]. `null` = just wait for the greeting.
   const steps = [
     [null, 220],
-    ['EHLO up.atar.co', 250],
-    ...(implicit ? [] : [['STARTTLS', 220], ['__UPGRADE__', 0], ['EHLO up.atar.co', 250]]),
+    ['EHLO appdate.co.il', 250],
+    ...(implicit ? [] : [['STARTTLS', 220], ['__UPGRADE__', 0], ['EHLO appdate.co.il', 250]]),
     ['AUTH LOGIN', 334],
     [b64(settings.user), 334],
     [b64(settings.pass), 235],

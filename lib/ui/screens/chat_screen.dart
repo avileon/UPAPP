@@ -8,6 +8,7 @@ import '../../core/l10n/app_localizations.dart';
 import '../../core/l10n/app_strings.dart';
 import '../../core/l10n/dating_strings.dart';
 import '../../core/l10n/error_text.dart';
+import '../../core/l10n/guide_strings.dart';
 import '../../core/theme/palette.dart';
 import '../../core/theme/tokens.dart';
 import '../../domain/entities/match_thread.dart';
@@ -18,6 +19,7 @@ import '../../domain/entities/live_intent.dart';
 import '../../state/interaction_controller.dart';
 import '../components/intent_picker.dart';
 import '../components/common.dart';
+import '../components/first_time_hint.dart';
 import '../components/up_scaffold.dart';
 import '../navigation/routes.dart';
 import 'safety_sheet.dart';
@@ -50,10 +52,10 @@ class _ChatScreenState extends State<ChatScreen> {
 
   InteractionController? _interactions;
 
-  /// A chat in UP is seven minutes long, counted from the first *reply*. The
+  /// A chat in UP is ten minutes long, counted from the first *reply*. The
   /// server enforces it and sends the exact end; this only keeps the
   /// countdown on screen moving (and is the fallback on an older server).
-  static const Duration chatWindow = Duration(minutes: 7);
+  static const Duration chatWindow = Duration(minutes: 10);
 
   bool _deciding = false;
 
@@ -288,6 +290,16 @@ class _ChatScreenState extends State<ChatScreen> {
                 _ChatClock(
                   left: timeUp ? Duration.zero : left,
                   window: chatWindow,
+                ),
+              if (!agreed && phase != DatePhase.ended)
+                Padding(
+                  padding: const EdgeInsets.only(top: Insets.sm),
+                  child: FirstTimeHint(
+                    id: 'chat',
+                    text: s.hintChat,
+                    icon: Icons.timer_outlined,
+                    margin: EdgeInsets.zero,
+                  ),
                 ),
               if (phase == DatePhase.waiting || phase == DatePhase.chatting)
                 Center(
@@ -603,7 +615,7 @@ class _Openers extends StatelessWidget {
 }
 
 
-/// The seven-minute countdown under the top bar.
+/// The ten-minute countdown under the top bar.
 class _ChatClock extends StatelessWidget {
   const _ChatClock({required this.left, required this.window});
 

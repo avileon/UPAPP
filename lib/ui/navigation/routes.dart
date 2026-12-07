@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../screens/blocked_screen.dart';
 import '../screens/card_accept_screen.dart';
 import '../screens/chat_screen.dart';
+import '../screens/how_it_works_screen.dart';
 import '../screens/intro_screen.dart';
 import '../screens/main_shell.dart';
 import '../screens/match_screen.dart';
@@ -29,6 +30,7 @@ abstract final class Routes {
   static const String profileSetup = '/profile-setup';
   static const String photosSetup = '/photos-setup';
   static const String permissions = '/permissions';
+  static const String howItWorks = '/how-it-works';
   static const String main = '/main';
   static const String profilePreview = '/profile';
   static const String match = '/match';
@@ -61,6 +63,8 @@ abstract final class Routes {
         page = const PhotosSetupScreen();
       case permissions:
         page = const PermissionsScreen();
+      case howItWorks:
+        page = const HowItWorksScreen();
       case main:
         page = const MainShell();
       case profilePreview:

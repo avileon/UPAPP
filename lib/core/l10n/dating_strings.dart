@@ -40,8 +40,8 @@ extension DatingStrings on AppStrings {
   String chatTimeLeft(String clock) =>
       _t('נשארו $clock לצ\'אט', '$clock left to chat');
   String get chatTimerIdle => _t(
-        'יש לכם 7 דקות לצ\'אט — השעון מתחיל מהתשובה הראשונה',
-        'You get 7 minutes to chat — the clock starts at the first reply',
+        'יש לכם 10 דקות לצ\'אט — השעון מתחיל מהתשובה הראשונה',
+        'You get 10 minutes to chat — the clock starts at the first reply',
       );
   String get dateNotForMe => _t('לא מתאים לי', 'Not for me');
   String get dateDecideTitle => _t('הזמן נגמר — מה עכשיו?', 'Time is up — what now?');

@@ -145,8 +145,8 @@ test('the public site', async (t) => {
     assert.match(html, /<html lang="he" dir="rtl">/);
     assert.match(html, /<title>AppDate — אפליקציית הכרויות/);
     assert.match(html, /<meta name="description" content="[^"]{80,}">/);
-    assert.match(html, /<link rel="canonical" href="https:\/\/up\.atar\.co\/">/);
-    assert.match(html, /og:image" content="https:\/\/up\.atar\.co\/site\/og\.png"/);
+    assert.match(html, /<link rel="canonical" href="https:\/\/appdate\.co\.il\/">/);
+    assert.match(html, /og:image" content="https:\/\/appdate\.co\.il\/site\/og\.png"/);
     const ld = JSON.parse(html.match(/<script type="application\/ld\+json">(.*?)<\/script>/s)[1]);
     const types = ld['@graph'].map((n) => n['@type']);
     for (const type of ['Organization', 'WebSite', 'WebApplication', 'FAQPage']) {
@@ -159,7 +159,7 @@ test('the public site', async (t) => {
 
   await t.test('business page has the sign-up form', async () => {
     const html = await (await get('/business')).text();
-    assert.match(html, /<link rel="canonical" href="https:\/\/up\.atar\.co\/business">/);
+    assert.match(html, /<link rel="canonical" href="https:\/\/appdate\.co\.il\/business">/);
     assert.match(html, /id="apply"/);
     assert.match(html, /BreadcrumbList/);
   });
@@ -173,10 +173,10 @@ test('the public site', async (t) => {
   await t.test('robots, sitemap and manifest', async () => {
     const robots = await (await get('/robots.txt')).text();
     assert.match(robots, /Disallow: \/admin/);
-    assert.match(robots, /Sitemap: https:\/\/up\.atar\.co\/sitemap\.xml/);
+    assert.match(robots, /Sitemap: https:\/\/appdate\.co\.il\/sitemap\.xml/);
     const sitemap = await (await get('/sitemap.xml')).text();
-    assert.match(sitemap, /<loc>https:\/\/up\.atar\.co\/<\/loc>/);
-    assert.match(sitemap, /<loc>https:\/\/up\.atar\.co\/business<\/loc>/);
+    assert.match(sitemap, /<loc>https:\/\/appdate\.co\.il\/<\/loc>/);
+    assert.match(sitemap, /<loc>https:\/\/appdate\.co\.il\/business<\/loc>/);
     const manifest = await (await get('/manifest.json')).json();
     assert.equal(manifest.start_url, '/app');
     assert.equal(manifest.short_name, 'AppDate');

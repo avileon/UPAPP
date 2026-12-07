@@ -12,7 +12,7 @@ REPO="https://github.com/avileon/UPAPP.git"
 APP_DIR=/opt/up/app
 DATA_DIR=/var/lib/up
 ENV_FILE=/etc/up.env
-DOMAIN=up.atar.co
+DOMAIN=appdate.co.il
 
 say() { printf '\n\033[1;36m==> %s\033[0m\n' "$*"; }
 

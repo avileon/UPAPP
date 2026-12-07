@@ -248,3 +248,16 @@ CREATE TABLE IF NOT EXISTS user_notices (
   seen_at     TEXT
 );
 CREATE INDEX IF NOT EXISTS idx_user_notices_user ON user_notices(user_id, seen_at);
+
+-- Printed coasters: each carries appdate.co.il/?qr=N. N points at a place
+-- (opens its room, like the sticker) or at any URL. Reassigning moves a
+-- whole batch of coasters to another bar without reprinting anything.
+CREATE TABLE IF NOT EXISTS qr_links (
+  n            INTEGER PRIMARY KEY,         -- the number printed in the URL
+  venue        TEXT,                        -- venues.code, or NULL
+  url          TEXT,                        -- custom target, used when venue is NULL
+  label        TEXT,
+  scans        INTEGER NOT NULL DEFAULT 0,
+  last_scan_at TEXT,
+  updated_at   TEXT NOT NULL
+);

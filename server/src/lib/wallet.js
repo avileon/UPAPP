@@ -59,7 +59,7 @@ export class WalletSigner {
       cardTitle: { defaultValue: { language: 'he', value: 'AppDate · כרטיס ביקור' } },
       subheader: { defaultValue: { language: 'he', value: 'סרקו ותנו UP' } },
       header: { defaultValue: { language: 'he', value: firstName || 'AppDate' } },
-      barcode: { type: 'QR_CODE', value: cardUrl, alternateText: 'up.atar.co' },
+      barcode: { type: 'QR_CODE', value: cardUrl, alternateText: 'appdate.co.il' },
       linksModuleData: {
         uris: [{ uri: cardUrl, description: 'הכרטיס שלי ב-AppDate', id: 'card' }],
       },

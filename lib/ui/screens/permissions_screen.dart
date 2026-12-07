@@ -63,7 +63,7 @@ class PermissionsScreen extends StatelessWidget {
           UpButton(
             label: s.allowAndContinue,
             onPressed: () => Navigator.of(context)
-                .pushNamedAndRemoveUntil(Routes.main, (Route<dynamic> r) => false),
+                .pushNamedAndRemoveUntil(Routes.howItWorks, (Route<dynamic> r) => false),
           ),
           const SizedBox(height: Insets.lg),
         ],

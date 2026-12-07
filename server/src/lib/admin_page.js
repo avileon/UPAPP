@@ -170,6 +170,7 @@ const TEMPLATE = String.raw`<!doctype html>
       <button data-tab="reports">דיווחים <span class="badge" id="b-reports" hidden></span></button>
       <button data-tab="reviews">אימותים <span class="badge" id="b-reviews" hidden></span></button>
       <button data-tab="venues">מקומות <span class="badge" id="b-venues" hidden></span></button>
+      <button data-tab="qr">תחתיות QR</button>
       <button data-tab="team" id="tab-team" hidden>צוות</button>
       <button class="ghost" id="refresh" style="margin-inline-start:auto">↻ רענון</button>
     </nav>
@@ -235,6 +236,25 @@ const TEMPLATE = String.raw`<!doctype html>
       <div id="operators"></div>
       <h2>יומן פעולות</h2>
       <div id="log"></div>
+    </div>
+
+    <div data-panel="qr" hidden>
+      <h2>שיוך תחתיות לפאב</h2>
+      <div class="card">
+        <p class="muted">כל תחתית מודפסת עם <span dir="ltr">appdate.co.il/?qr=N</span>. כאן קובעים לאן כל מספר מוביל — לחדר של מקום באפליקציה, או לכל קישור. אפשר לשייך כמה מספרים לאותו פאב, ולהעביר אותם לפאב אחר בכל רגע בלי להדפיס מחדש.</p>
+        <div class="row">
+          <div style="flex:0 1 90px"><label for="q-from">ממספר</label><input id="q-from" type="number" min="1" value="1"></div>
+          <div style="flex:0 1 90px"><label for="q-to">עד מספר</label><input id="q-to" type="number" min="1" value="10"></div>
+          <div><label for="q-venue">לאן</label><select id="q-venue"></select></div>
+          <div id="q-url-box" hidden><label for="q-url">קישור</label><input id="q-url" dir="ltr" placeholder="https://..."></div>
+          <button id="q-assign" style="flex:0 0 auto">שיוך</button>
+        </div>
+      </div>
+      <h2>כל המספרים <span class="muted" id="q-summary"></span></h2>
+      <div class="row" style="margin-bottom:8px">
+        <div style="flex:0 1 160px"><label for="q-show">להציג עד מספר</label><input id="q-show" type="number" min="1" value="30"></div>
+      </div>
+      <div id="qr-list"></div>
     </div>
 
     <div data-panel="venues" hidden>
@@ -939,6 +959,78 @@ const TEMPLATE = String.raw`<!doctype html>
     });
   }
 
+
+  // -- coaster QR links ---------------------------------------------------------
+
+  var qrVenues = [];
+  function venueOptions(select, current, withUrl) {
+    select.innerHTML = '';
+    select.appendChild(el('option', { value: '', text: '— לא משויך —' }));
+    qrVenues.forEach(function (v) {
+      var o = el('option', { value: v.code, text: v.name + ' (' + v.code + ')' });
+      if (v.code === current) o.selected = true;
+      select.appendChild(o);
+    });
+    if (withUrl) {
+      var u = el('option', { value: '__url', text: 'קישור חופשי…' });
+      if (current === '__url') u.selected = true;
+      select.appendChild(u);
+    }
+  }
+  function qrTargetBody(sel, urlInput) {
+    if (sel.value === '__url') return { url: urlInput.value.trim() };
+    if (sel.value) return { venue: sel.value };
+    return {};
+  }
+  $('q-venue').onchange = function () { $('q-url-box').hidden = $('q-venue').value !== '__url'; };
+  $('q-assign').onclick = function () {
+    var body = qrTargetBody($('q-venue'), $('q-url'));
+    body.from = Number($('q-from').value); body.to = Number($('q-to').value);
+    api('POST', '/admin/qr/assign', body).then(function (j) {
+      say(j.links.length + ' תחתיות עודכנו'); loadQr();
+    }).catch(function (e) { say('שגיאה: ' + e.message); });
+  };
+  $('q-show').onchange = function () { loadQr(); };
+
+  function loadQr() {
+    return Promise.all([api('GET', '/admin/qr'), api('GET', '/admin/venues')]).then(function (r) {
+      var links = r[0].links;
+      qrVenues = r[1].venues.filter(function (v) { return v.status !== 'pending' && v.status !== 'rejected'; });
+      venueOptions($('q-venue'), $('q-venue').value, true);
+      var byN = {}; links.forEach(function (l) { byN[l.n] = l; });
+      var highest = links.reduce(function (m, l) { return Math.max(m, l.n); }, 0);
+      var show = Math.max(Number($('q-show').value) || 30, highest);
+      var assigned = links.filter(function (l) { return l.venue || l.url; }).length;
+      var scans = links.reduce(function (m, l) { return m + l.scans; }, 0);
+      $('q-summary').textContent = '· ' + assigned + ' משויכים · ' + scans + ' סריקות';
+      var box = $('qr-list'); box.innerHTML = '';
+      for (var n = 1; n <= show; n++) {
+        (function (n) {
+          var l = byN[n] || { n: n, scans: 0 };
+          var sel = el('select', {});
+          venueOptions(sel, l.url ? '__url' : (l.venue || ''), true);
+          var url = el('input', { dir: 'ltr', placeholder: 'https://...', value: l.url || '' });
+          url.style.display = l.url ? '' : 'none';
+          sel.onchange = function () { url.style.display = sel.value === '__url' ? '' : 'none'; };
+          var save = el('button', { class: 'mint', text: 'שמירה', onclick: function () {
+            api('PUT', '/admin/qr/' + n, qrTargetBody(sel, url))
+              .then(function () { say('תחתית ' + n + ' עודכנה'); loadQr(); })
+              .catch(function (e) { say('שגיאה: ' + e.message); });
+          } });
+          box.appendChild(el('div', { class: 'card venue' }, [
+            el('div', { style: 'flex:0 0 64px;font-weight:800;font-size:20px', text: '#' + n }),
+            el('div', { class: 'info' }, [
+              el('div', { class: 'muted', dir: 'ltr', text: 'appdate.co.il/?qr=' + n }),
+              el('div', { class: 'muted', text: l.scans + ' סריקות' + (l.lastScanAt ? ' · אחרונה ' + new Date(l.lastScanAt).toLocaleString('he-IL') : '') }),
+            ]),
+            el('div', { style: 'flex:1 1 200px' }, [sel, url]),
+            save,
+          ]));
+        })(n);
+      }
+    });
+  }
+
   // -- tabs -------------------------------------------------------------------------
 
   var TAB_KEY = 'up.admin.tab';
@@ -1030,7 +1122,7 @@ const TEMPLATE = String.raw`<!doctype html>
   };
 
   function refreshAll() {
-    return Promise.all([loadStats(), loadUsers(), loadReports(), loadVenues(), loadQueue(), loadPhotoReviews(), me.owner ? loadMail() : null, loadTeam()]);
+    return Promise.all([loadStats(), loadUsers(), loadReports(), loadVenues(), loadQr(), loadQueue(), loadPhotoReviews(), me.owner ? loadMail() : null, loadTeam()]);
   }
   $('refresh').onclick = function () { refreshAll().then(function () { say('עודכן'); }).catch(function (e) { say(e.message); }); };
 

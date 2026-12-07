@@ -10,7 +10,7 @@ enum DatePhase {
   /// Matched, nobody has replied yet. The clock has not started.
   waiting,
 
-  /// Someone replied: the seven minutes are running.
+  /// Someone replied: the ten minutes are running.
   chatting,
 
   /// Time is up: meet, phone, or not a match.

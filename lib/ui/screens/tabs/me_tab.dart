@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/l10n/guide_strings.dart';
+import '../../components/first_time_hint.dart';
+
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/l10n/app_strings.dart';
 import '../../../core/l10n/card_strings.dart';
@@ -52,6 +55,7 @@ class MeTab extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: Insets.md),
+              FirstTimeHint(id: 'me', text: s.hintMe, icon: Icons.person_outline_rounded),
               ClipRRect(
                 borderRadius: BorderRadius.circular(Radii.lg),
                 child: UpPhoto(

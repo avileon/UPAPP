@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/l10n/guide_strings.dart';
+import '../../components/first_time_hint.dart';
+
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/l10n/app_strings.dart';
 import '../../../core/theme/palette.dart';
@@ -67,6 +70,7 @@ class ChatsTab extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: Insets.md),
+              FirstTimeHint(id: 'chats', text: s.hintChats, icon: Icons.favorite_border_rounded),
               Expanded(
                 child: matches.isEmpty
                     ? EmptyState(

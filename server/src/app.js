@@ -2038,6 +2038,96 @@ export function createApp({
     return { status: 200, body: venueJson(store.findVenue(params.code)) };
   });
 
+  // -- coaster QR links (operator) ---------------------------------------------
+
+  const QR_MAX = 999;
+
+  /** `?qr=7` or `?qr-7` → 7; anything else → null. */
+  const qrNumberFrom = (url) => {
+    let raw = url.searchParams.get('qr');
+    if (raw === null) {
+      for (const key of url.searchParams.keys()) {
+        const m = /^qr-(\d+)$/i.exec(key);
+        if (m) { raw = m[1]; break; }
+      }
+    }
+    if (raw === null || !/^\d{1,4}$/.test(raw.trim())) return null;
+    const n = Number(raw.trim());
+    return n >= 1 && n <= QR_MAX ? n : null;
+  };
+
+  /** Where scan N goes now, counting the scan. Null when it points nowhere. */
+  const qrTarget = (n) => {
+    const link = store.findQrLink(n);
+    if (!link) return null;
+    let target = null;
+    if (link.venue) {
+      const venue = store.findVenue(link.venue);
+      if (venue) target = `/?venue=${encodeURIComponent(venue.code)}&src=qr${n}`;
+    } else if (link.url) {
+      target = link.url;
+    }
+    if (target) store.countQrScan(n);
+    return target;
+  };
+
+  const qrJson = (l) => {
+    const venue = l.venue ? store.findVenue(l.venue) : null;
+    return {
+      n: l.n,
+      venue: l.venue,
+      venueName: venue?.name ?? null,
+      url: l.url,
+      label: l.label,
+      scans: l.scans,
+      lastScanAt: l.last_scan_at,
+      updatedAt: l.updated_at,
+      link: `${config.publicUrl}/?qr=${l.n}`,
+    };
+  };
+
+  const readQrTarget = (body) => {
+    const venueCode = body.venue ? String(body.venue) : null;
+    if (venueCode && !store.findVenue(venueCode)) throw badRequest('venue_unknown');
+    let target = null;
+    if (!venueCode && body.url) {
+      target = str(body.url, 500);
+      if (!/^https?:\/\/[^\s]+$/i.test(target)) throw badRequest('invalid_url');
+    }
+    return { venue: venueCode, url: target, label: body.label ? str(body.label, 60) : null };
+  };
+
+  const readQrNumber = (raw) => {
+    const n = Number(raw);
+    if (!Number.isInteger(n) || n < 1 || n > QR_MAX) throw badRequest('invalid_qr_number');
+    return n;
+  };
+
+  router.get('/admin/qr', async (req) => {
+    requireOperator(req);
+    return { status: 200, body: { links: store.listQrLinks().map(qrJson), max: QR_MAX } };
+  });
+
+  router.put('/admin/qr/:n', async (req, params) => {
+    requireOperator(req);
+    const n = readQrNumber(params.n);
+    const body = await readJsonBody(req);
+    return { status: 200, body: qrJson(store.setQrLink(n, readQrTarget(body))) };
+  });
+
+  /** A whole range at once: "coasters 1–10 go to Pub HaNamal". */
+  router.post('/admin/qr/assign', async (req) => {
+    requireOperator(req);
+    const body = await readJsonBody(req);
+    const from = readQrNumber(body.from);
+    const to = readQrNumber(body.to ?? body.from);
+    if (to < from || to - from > 200) throw badRequest('invalid_range');
+    const target = readQrTarget(body);
+    const links = [];
+    for (let n = from; n <= to; n += 1) links.push(qrJson(store.setQrLink(n, target)));
+    return { status: 200, body: { links } };
+  });
+
   // -- businesses (public sign-up) ----------------------------------------------
 
   const VENUE_KINDS = ['bar', 'pub', 'club', 'cafe', 'restaurant', 'events', 'other'];
@@ -2161,6 +2251,14 @@ export function createApp({
   };
 
   router.get('/', async (_req, _params, url) => {
+    // Beer coasters carry /?qr=N (and a few were typed /?qr-N). The number is
+    // looked up at scan time, so a batch can move to another bar any night.
+    const qr = qrNumberFrom(url);
+    if (qr !== null) {
+      const target = qrTarget(qr);
+      if (target) return { redirect: target };
+      return page(pages.landing());
+    }
     // Stickers already on walls point at /?venue=CODE, and notifications at
     // /?chat=ID. Those are the app, not the landing page.
     if (url.searchParams.has('venue') || url.searchParams.has('chat') || url.searchParams.has('card')) {
@@ -2309,6 +2407,15 @@ export function createApp({
     }
     try {
       const result = await route.handler(req, route.params, url);
+      if (result.redirect) {
+        res.writeHead(302, {
+          location: result.redirect,
+          'cache-control': 'no-store',
+          'referrer-policy': 'no-referrer',
+        });
+        res.end();
+        return;
+      }
       if (result.binary) {
         sendBinary(res, result.binary.status ?? 200, result.binary);
         return;

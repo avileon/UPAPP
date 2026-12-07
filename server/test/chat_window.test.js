@@ -47,7 +47,7 @@ test('chat, decision and the closed room', async (t) => {
     const d = await dateOf(a, matchId);
     assert.equal(d.phase, 'chatting');
     const left = Date.parse(d.chatEndsAt) - Date.now();
-    assert.ok(left > (config.chatWindowSeconds - 5) * 1000, 'seven minutes from the reply');
+    assert.ok(left > (config.chatWindowSeconds - 5) * 1000, 'the chat window from the reply');
   });
 
   await t.test('after seven minutes from the reply, sending is refused', async () => {
