@@ -24,6 +24,7 @@ class AppStrings {
     required this.introPoint3Title,
     required this.introPoint3Body,
     required this.ageGate,
+    required this.ageGateHint,
     required this.phoneTitle,
     required this.phoneBody,
     required this.phoneHint,
@@ -253,6 +254,9 @@ class AppStrings {
   final String introPoint3Title;
   final String introPoint3Body;
   final String ageGate;
+
+  /// Shown above the age box while it is unticked.
+  final String ageGateHint;
 
   final String phoneTitle;
   final String phoneBody;
@@ -541,6 +545,7 @@ class AppStrings {
     introPoint3Title: 'רק מי שבאמת כאן',
     introPoint3Body: 'סורקים QR במקום או בוחרים "באזור שלי". אנחנו לא שומרים איפה היית.',
     ageGate: 'אני מעל גיל 18 (18+) ומאשר/ת את תנאי השימוש ומדיניות הפרטיות',
+    ageGateHint: 'כדי להמשיך יש לסמן את התיבה',
     phoneTitle: 'מה מספר הטלפון שלך?',
     phoneBody: 'נשלח קוד חד-פעמי. המספר לא מוצג לאף אחד.',
     phoneHint: '050-000-0000',
@@ -802,6 +807,7 @@ class AppStrings {
     introPoint3Title: 'Only people who are really here',
     introPoint3Body: 'Scan the QR at a place or pick "around me". We don’t store where you’ve been.',
     ageGate: 'I’m over 18 and accept the Terms and Privacy Policy',
+    ageGateHint: 'Tick the box to continue',
     phoneTitle: 'What’s your number?',
     phoneBody: 'We’ll text a one-time code. Your number is never shown to anyone.',
     phoneHint: '050 000 0000',

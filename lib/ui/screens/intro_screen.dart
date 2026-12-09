@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import '../../core/l10n/app_localizations.dart';
@@ -14,8 +16,29 @@ import '../navigation/routes.dart';
 ///
 /// The gate blocks. It is not a checkbox somewhere in settings, because both
 /// stores treat an unenforced 18+ claim on a dating app as a rejection.
-class IntroScreen extends StatelessWidget {
+class IntroScreen extends StatefulWidget {
   const IntroScreen({super.key});
+
+  @override
+  State<IntroScreen> createState() => _IntroScreenState();
+}
+
+class _IntroScreenState extends State<IntroScreen>
+    with SingleTickerProviderStateMixin {
+  // Test nights showed people tapping the dimmed "Continue" without seeing
+  // that the box above it has to be ticked. A tap there now shakes the gate.
+  late final AnimationController _shake = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 520),
+  );
+
+  @override
+  void dispose() {
+    _shake.dispose();
+    super.dispose();
+  }
+
+  void _nudge() => _shake.forward(from: 0);
 
   @override
   Widget build(BuildContext context) {
@@ -54,17 +77,32 @@ class IntroScreen extends StatelessWidget {
                 body: s.introPoint3Body,
               ),
               const Spacer(),
-              _AgeGate(
-                accepted: session.acceptedTerms,
-                label: s.ageGate,
-                onChanged: session.setAcceptedTerms,
+              AnimatedBuilder(
+                animation: _shake,
+                builder: (BuildContext context, Widget? child) {
+                  final double t = _shake.value;
+                  final double dx = math.sin(t * math.pi * 6) * 10 * (1 - t);
+                  return Transform.translate(
+                      offset: Offset(dx, 0), child: child);
+                },
+                child: _AgeGate(
+                  accepted: session.acceptedTerms,
+                  label: s.ageGate,
+                  hint: s.ageGateHint,
+                  onChanged: session.setAcceptedTerms,
+                ),
               ),
               const SizedBox(height: Insets.md),
-              UpButton(
-                label: s.cont,
-                onPressed: session.acceptedTerms
-                    ? () => Navigator.of(context).pushNamed(Routes.phone)
-                    : null,
+              // A disabled InkWell lets the tap through to this detector.
+              GestureDetector(
+                behavior: HitTestBehavior.translucent,
+                onTap: session.acceptedTerms ? null : _nudge,
+                child: UpButton(
+                  label: s.cont,
+                  onPressed: session.acceptedTerms
+                      ? () => Navigator.of(context).pushNamed(Routes.phone)
+                      : null,
+                ),
               ),
               const SizedBox(height: Insets.lg),
             ],
@@ -122,47 +160,93 @@ class _AgeGate extends StatelessWidget {
   const _AgeGate({
     required this.accepted,
     required this.label,
+    required this.hint,
     required this.onChanged,
   });
 
   final bool accepted;
   final String label;
+  final String hint;
   final ValueChanged<bool> onChanged;
 
   @override
   Widget build(BuildContext context) {
-    return InkWell(
-      onTap: () => onChanged(!accepted),
-      borderRadius: BorderRadius.circular(Radii.sm),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: Insets.md),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: <Widget>[
-            Transform.scale(
-              scale: 1.25,
-              child: Checkbox(
-                value: accepted,
-                onChanged: (bool? value) => onChanged(value ?? false),
-                materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-              ),
-            ),
-            const SizedBox(width: Insets.sm),
-            // Bigger since the first test night: the one sentence on this
-            // screen that is a legal statement should not be the smallest.
-            Expanded(
-              child: Text(
-                label,
-                style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                      fontSize: 16.5,
-                      fontWeight: FontWeight.w600,
-                      height: 1.35,
-                    ),
-              ),
-            ),
-          ],
+    final UpPalette p = context.palette;
+    // Unticked it is the loudest thing on the screen: pink frame, pink box,
+    // a line saying what to do. Ticked it calms down to mint.
+    final Color accent = accepted ? p.ok : p.amber;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        AnimatedSize(
+          duration: Motion.fast,
+          child: accepted
+              ? const SizedBox(width: double.infinity)
+              : Padding(
+                  padding: const EdgeInsets.only(bottom: Insets.sm),
+                  child: Row(
+                    children: <Widget>[
+                      Icon(Icons.arrow_downward_rounded,
+                          size: 18, color: p.amber),
+                      const SizedBox(width: Insets.xs),
+                      Text(
+                        hint,
+                        style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                              color: p.amber,
+                              fontWeight: FontWeight.w700,
+                            ),
+                      ),
+                    ],
+                  ),
+                ),
         ),
-      ),
+        Material(
+          color: accent.withValues(alpha: accepted ? 0.08 : 0.12),
+          borderRadius: BorderRadius.circular(Radii.md),
+          child: InkWell(
+            onTap: () => onChanged(!accepted),
+            borderRadius: BorderRadius.circular(Radii.md),
+            child: AnimatedContainer(
+              duration: Motion.fast,
+              padding: const EdgeInsets.symmetric(
+                horizontal: Insets.md,
+                vertical: Insets.md,
+              ),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(Radii.md),
+                border: Border.all(color: accent, width: 2),
+              ),
+              child: Row(
+                children: <Widget>[
+                  Transform.scale(
+                    scale: 1.4,
+                    child: Checkbox(
+                      value: accepted,
+                      onChanged: (bool? value) => onChanged(value ?? false),
+                      materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                      side: BorderSide(color: accent, width: 2),
+                      activeColor: p.ok,
+                      checkColor: p.background,
+                    ),
+                  ),
+                  const SizedBox(width: Insets.md),
+                  Expanded(
+                    child: Text(
+                      label,
+                      style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                            fontSize: 16.5,
+                            fontWeight: FontWeight.w700,
+                            height: 1.35,
+                          ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ],
     );
   }
 }
