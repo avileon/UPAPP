@@ -22,6 +22,7 @@ class NearbyPerson {
     this.note = '',
     this.isSelfieVerified = false,
     this.isPendingVerification = false,
+    this.inChat = false,
   });
 
   final String id;
@@ -72,6 +73,10 @@ class NearbyPerson {
   /// A new account inside its first 24 hours, using the app before its
   /// verification has been approved. Shown so nobody mistakes it for checked.
   final bool isPendingVerification;
+
+  /// In a chat with someone else right now: on screen, tagged, and not
+  /// available for an UP until it ends (December 2026 — they used to vanish).
+  final bool inChat;
 
   String nameFor(String localeCode) =>
       localeCode == 'he' ? firstNameHe : firstNameEn;

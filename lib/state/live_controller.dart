@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 
+import '../core/foreground.dart';
 import '../data/api/api_client.dart';
 import '../domain/entities/geo_fix.dart';
 import '../domain/entities/live_intent.dart';
@@ -172,8 +173,16 @@ class LiveController extends ChangeNotifier {
         }));
         return;
       }
+      final Duration before = _remaining;
       _remaining = session.remainingAt(now);
-      notifyListeners();
+      // The screen shows whole minutes; rebuilding it every second for a
+      // number that did not change was a steady battery cost. The last
+      // minute still counts down by the second.
+      if (Foreground.instance.isActive &&
+          (_remaining.inMinutes != before.inMinutes ||
+              _remaining.inMinutes < 1)) {
+        notifyListeners();
+      }
     });
   }
 

@@ -90,6 +90,13 @@ export const config = {
      * Other people see a "pending verification" tag. 0 = no grace.
      */
     verificationGraceHours: int('VERIFICATION_GRACE_HOURS', 24),
+    /**
+     * Quick sign-up (Avi, 13.12.2026): a new account is in from the start and
+     * has this long to pass the face check. The check is offered during
+     * sign-up; skipping it or failing it does not stop anyone. A reviewer's
+     * "no" closes the window. 0 = face check required before Live.
+     */
+    newAccountGraceHours: int('NEW_ACCOUNT_GRACE_HOURS', 48),
   },
 
   /** Registered places: a QR on the wall plus the phone's location. */

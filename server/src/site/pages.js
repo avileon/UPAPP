@@ -67,7 +67,7 @@ const card = (icon, title, text, mint = false) => `
 const FAQ = [
   [
     'מה זה AppDate?',
-    'AppDate היא אפליקציית הכרויות שמראה לך רק אנשים שנמצאים איתך באותו מקום — באותו בר, פאב, מועדון או אירוע — ממש עכשיו. נכנסים ל-Live, רואים מי כאן, שולחים UP, וכשזה הדדי נפתח Match וצ׳אט.',
+    'AppDate היא אפליקציית הכרויות שמראה לך רק אנשים שנמצאים איתך באותו מקום — באותו בר, פאב, מועדון או אירוע — ממש עכשיו. נכנסים ל-Live, רואים מי כאן, שולחים Wink, וכשזה הדדי נפתח Match וצ׳אט.',
   ],
   [
     'במה AppDate שונה מטינדר, באמבל ואפליקציות היכרויות אחרות?',
@@ -90,8 +90,8 @@ const FAQ = [
     'לפני שנכנסים ל-Live עושים אימות חי במצלמה — כמה סיבובי ראש קצרים. כל תמונת פרופיל נבדקת מול הפנים המאומתות, ותמונה שלא תואמת לא מוצגת. ככה הפרופילים ב-AppDate הם אנשים אמיתיים שנראים כמו בתמונות.',
   ],
   [
-    'כמה UP אפשר לשלוח?',
-    'בכל מקום אפשר לשלוח עד 4 UP חדשים בלילה (המונה מתאפס ב-06:00). להחזיר UP למי ששלח לך לא נספר במכסה. המגבלה שומרת על כוונה אמיתית ומונעת ספאם.',
+    'כמה Wink אפשר לשלוח?',
+    'בכל מקום אפשר לשלוח עד 4 Wink חדשים בלילה (המונה מתאפס ב-06:00). להחזיר Wink למי ששלח לך לא נספר במכסה. המגבלה שומרת על כוונה אמיתית ומונעת ספאם.',
   ],
   [
     'מה קורה כשאני עוזב את המקום?',
@@ -118,7 +118,7 @@ const FAQ = [
 const BUSINESS_FAQ = [
   [
     'מה העסק מקבל מ-AppDate?',
-    'חדר משלו באפליקציה: מי שסורק את ה-QR שלכם נכנס לחדר של המקום, רואה מי עוד שם ויכול לשלוח UP. אורחים נשארים יותר, חוזרים, ומספרים לחברים שאצלכם "קורה משהו". בכניסה לחדר הלוגו שלכם קופץ אצל האורח עם קונפטי.',
+    'חדר משלו באפליקציה: מי שסורק את ה-QR שלכם נכנס לחדר של המקום, רואה מי עוד שם ויכול לשלוח Wink. אורחים נשארים יותר, חוזרים, ומספרים לחברים שאצלכם "קורה משהו". בכניסה לחדר הלוגו שלכם קופץ אצל האורח עם קונפטי.',
   ],
   [
     'צריך ציוד מיוחד?',
@@ -227,7 +227,7 @@ ${extra}</head>`;
   const landingHtml = () => {
     const title = 'AppDate — אפליקציית הכרויות לאנשים שנמצאים איתך עכשיו';
     const description =
-      'AppDate היא אפליקציית הכרויות שמחברת בין אנשים שנמצאים באותו בר, פאב או אירוע — ממש עכשיו. סורקים QR, רואים מי כאן, שולחים UP, ו-Match רק כשזה הדדי. אימות פנים חי, בלי התקנה.';
+      'AppDate היא אפליקציית הכרויות שמחברת בין אנשים שנמצאים באותו בר, פאב או אירוע — ממש עכשיו. סורקים QR, רואים מי כאן, שולחים Wink, ו-Match רק כשזה הדדי. אימות פנים חי, בלי התקנה.';
     const ld = [
       org,
       {
@@ -277,7 +277,7 @@ ${header('home')}
     <div>
       <div class="eyebrow"><i aria-hidden="true"></i> אנשים אמיתיים. באותו מקום. עכשיו.</div>
       <h1>AppDate — אפליקציית ההכרויות <span class="pink glow-pink">למי שנמצא כאן</span></h1>
-      <p class="lead">נכנסת לבר? סרקו את ה-QR, תראו מי עוד בחדר, ושלחו UP למי שתפס לכם את העין. כשזה הדדי — יש Match, ואפשר פשוט לגשת ולהגיד שלום.</p>
+      <p class="lead">נכנסת לבר? סרקו את ה-QR, תראו מי עוד בחדר, ושלחו Wink למי שתפס לכם את העין. כשזה הדדי — יש Match, ואפשר פשוט לגשת ולהגיד שלום.</p>
       <div class="btns">
         <a class="btn btn-pink" href="/app">להתחיל עכשיו — בחינם בדפדפן</a>
         <button class="btn btn-ghost" type="button" id="install">התקנה למסך הבית</button>
@@ -289,7 +289,7 @@ ${header('home')}
       <div class="phone"><div class="screen">
         <div class="status">22:41</div>
         <div class="room">אתם ב<b>חדר של הבר</b> · 14 כאן</div>
-        <div class="radar"><span></span><span></span><span></span><b>UP</b></div>
+        <div class="radar"><span></span><span></span><span></span><b>Wink</b></div>
         <div class="faces">
           <div class="face new" style="background:linear-gradient(160deg,#ff8fb8,#7a2b6e)"><em>נועה, 27</em></div>
           <div class="face" style="background:linear-gradient(160deg,#79e6d0,#235a63)"><em>דניאל, 30</em></div>
@@ -313,7 +313,7 @@ ${header('home')}
     <div class="grid g3 steps">
       <article class="card step"><h3>סורקים את ה-QR במקום</h3><p>על הבר, על השולחן או בכניסה. הטלפון מאשר שאתם באמת שם, ואתם בחדר של המקום לשעה. אפשר גם "באזור שלי" — בלי QR.</p></article>
       <article class="card step"><h3>רואים מי כאן — עכשיו</h3><p>הפנים של מי שבחדר ממלאים את המסך. נוגעים בפנים כדי לראות עוד תמונות, ומחליקים לאדם הבא.</p></article>
-      <article class="card step"><h3>שולחים UP ומחכים להדדיות</h3><p>לחיצה על כפתור ה-UP שולחת (יש 3 שניות לביטול). כשהצד השני שולח בחזרה — Match, קונפטי ו-10 דקות צ׳אט. אחר כך מחליטים: נפגשים, טלפון או ממשיכים הלאה.</p></article>
+      <article class="card step"><h3>שולחים Wink ומחכים להדדיות</h3><p>לחיצה על כפתור ה-Wink שולחת (יש 3 שניות לביטול). כשהצד השני שולח בחזרה — Match, קונפטי ו-10 דקות צ׳אט. אחר כך מחליטים: נפגשים, טלפון או ממשיכים הלאה.</p></article>
     </div>
   </div>
 </section>
@@ -328,8 +328,8 @@ ${header('home')}
       ${card('pin', 'רק מי שבאמת כאן', 'כל מי שמופיע בחדר סרק את ה-QR של המקום והמיקום שלו אושר. לא פרופילים מהצד השני של הארץ, לא בוטים.')}
       ${card('face', 'אימות פנים חי', 'כמה סיבובי ראש מול המצלמה, וזהו. כל תמונת פרופיל נבדקת מול הפנים המאומתות — תמונה שלא תואמת לא מוצגת.', true)}
       ${card('spark', 'Reality Verified', 'אחרי שנפגשתם, משוב פרטי וקצר: התמונות מייצגות את האדם במציאות? זה לא דירוג יופי — זו כנות.')}
-      ${card('heart', 'Match רק בהדדיות', 'צ׳אט נפתח רק כששני הצדדים שלחו UP. אף אחד לא יכול להציף אתכם בהודעות.', true)}
-      ${card('clock', '4 UP בלילה, לכל מקום', 'מגבלה קטנה שעושה הבדל גדול: כל UP הוא בחירה אמיתית. להחזיר UP לא נספר במכסה.')}
+      ${card('heart', 'Match רק בהדדיות', 'צ׳אט נפתח רק כששני הצדדים שלחו Wink. אף אחד לא יכול להציף אתכם בהודעות.', true)}
+      ${card('clock', '4 Wink בלילה, לכל מקום', 'מגבלה קטנה שעושה הבדל גדול: כל Wink הוא בחירה אמיתית. להחזיר Wink לא נספר במכסה.')}
       ${card('shield', 'AppDate יודעת שאתם בחדר — לא איפה אתם', 'המיקום נבדק רק ברגע הכניסה ונמחק מיד. לא נשמר, לא מוצג, לא נמכר.', true)}
       ${card('radar', '"באזור שלי"', 'לא בבר? היכנסו ל-Live ותראו מי עוד פעיל ברדיוס של כחצי קילומטר.')}
       ${card('eye', 'שליטה מלאה', 'מסתירים מישהו עד סוף הערב, חוסמים או מדווחים — בשתי לחיצות. ה-Live זמני ונעלם כשיוצאים.', true)}
@@ -374,7 +374,7 @@ ${header('home')}
       </div>
       <div aria-hidden="true"><div class="sticker-mini"><div class="b">App<span>Date</span></div><div class="n">הבר שלכם</div>
         <svg viewBox="0 0 29 29" width="150" height="150" shape-rendering="crispEdges"><path fill="#111" d="M0 0h7v7H0zM1 1v5h5V1zM2 2h3v3H2zM22 0h7v7h-7zM23 1v5h5V1zM24 2h3v3h-3zM0 22h7v7H0zM1 23v5h5v-5zM2 24h3v3H2zM9 0h2v2H9zM13 1h3v2h-3zM9 4h4v2H9zM15 5h4v3h-4zM10 9h3v3h-3zM0 9h2v4H0zM4 10h3v2H4zM15 10h2v4h-2zM19 9h4v2h-4zM25 10h4v2h-4zM8 14h5v2H8zM20 13h3v4h-3zM2 15h4v2H2zM25 15h3v3h-3zM9 18h2v4H9zM13 17h4v2h-4zM18 19h3v3h-3zM23 20h2v2h-2zM13 21h3v3h-3zM9 24h2v4H9zM18 24h4v2h-4zM24 24h4v4h-4zM14 26h2v3h-2z"/></svg>
-        <div class="c">סרקו כדי לראות מי כאן ולשלוח UP</div></div></div>
+        <div class="c">סרקו כדי לראות מי כאן ולשלוח Wink</div></div></div>
     </div>
   </div>
 </section>
@@ -442,7 +442,7 @@ ${footer}
   const businessHtml = () => {
     const title = 'AppDate לעסקים — QR להכרויות לבר, פאב ומועדון';
     const description =
-      'הפכו את הבר, הפאב או המועדון שלכם למקום שבו מכירים אנשים. רושמים את העסק ב-AppDate, מקבלים מדבקת QR אישית, והאורחים רואים מי עוד נמצא אצלכם ושולחים UP.';
+      'הפכו את הבר, הפאב או המועדון שלכם למקום שבו מכירים אנשים. רושמים את העסק ב-AppDate, מקבלים מדבקת QR אישית, והאורחים רואים מי עוד נמצא אצלכם ושולחים Wink.';
     const ld = [
       org,
       {
@@ -478,14 +478,14 @@ ${header('business')}
     <div>
       <div class="eyebrow"><i aria-hidden="true"></i> AppDate לעסקים</div>
       <h1>הבר שלכם, <span class="mint">המקום שבו מכירים אנשים</span></h1>
-      <p class="lead">רשמו את העסק ל-AppDate וקבלו QR משלכם. מי שסורק אותו נכנס לחדר של המקום, רואה מי עוד כאן ושולח UP — והערב אצלכם נהיה חברתי יותר.</p>
+      <p class="lead">רשמו את העסק ל-AppDate וקבלו QR משלכם. מי שסורק אותו נכנס לחדר של המקום, רואה מי עוד כאן ושולח Wink — והערב אצלכם נהיה חברתי יותר.</p>
       <div class="btns"><a class="btn btn-mint" href="#join">רישום העסק — 2 דקות</a><a class="btn btn-ghost" href="#how-biz">איך זה עובד</a></div>
       <div class="trust"><span>בלי ציוד</span><span>QR להדפסה</span><span>אימות מיקום לכל אורח</span></div>
       <p id="has-venue" hidden style="margin-top:20px"><a href="/business/status">כבר רשמתם עסק? לדף העסק שלכם ←</a></p>
     </div>
     <div aria-hidden="true"><div class="sticker-mini" style="transform:rotate(3deg);max-width:300px"><div class="b">App<span>Date</span></div><div class="n">השם של העסק שלכם</div>
       <svg viewBox="0 0 29 29" width="170" height="170" shape-rendering="crispEdges"><path fill="#111" d="M0 0h7v7H0zM1 1v5h5V1zM2 2h3v3H2zM22 0h7v7h-7zM23 1v5h5V1zM24 2h3v3h-3zM0 22h7v7H0zM1 23v5h5v-5zM2 24h3v3H2zM9 0h2v2H9zM13 1h3v2h-3zM9 4h4v2H9zM15 5h4v3h-4zM10 9h3v3h-3zM0 9h2v4H0zM4 10h3v2H4zM15 10h2v4h-2zM19 9h4v2h-4zM25 10h4v2h-4zM8 14h5v2H8zM20 13h3v4h-3zM2 15h4v2H2zM25 15h3v3h-3zM9 18h2v4H9zM13 17h4v2h-4zM18 19h3v3h-3zM23 20h2v2h-2zM13 21h3v3h-3zM9 24h2v4H9zM18 24h4v2h-4zM24 24h4v4h-4zM14 26h2v3h-2z"/></svg>
-      <div class="c">סרקו כדי לראות מי כאן עכשיו ולשלוח UP</div></div></div>
+      <div class="c">סרקו כדי לראות מי כאן עכשיו ולשלוח Wink</div></div></div>
   </div>
 </section>
 
@@ -733,7 +733,7 @@ ${footer}
   </div>
 </main>
 <div id="sticker"><div class="brand">App<span>Date</span></div><div class="name" id="s-name"></div><div id="s-qr"></div>
-  <div class="cta">סרקו כדי לראות מי כאן עכשיו ולשלוח UP</div><div class="small">כניסה לשעה · מאומת לפי מיקום · appdate.co.il</div></div>
+  <div class="cta">סרקו כדי לראות מי כאן עכשיו ולשלוח Wink</div><div class="small">כניסה לשעה · מאומת לפי מיקום · appdate.co.il</div></div>
 <script src="/site/qrcode.js"></script>
 <script>
 (function () {

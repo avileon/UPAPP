@@ -7,6 +7,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../core/l10n/app_localizations.dart';
 import '../../core/l10n/app_strings.dart';
 import '../../core/l10n/dating_strings.dart';
+import '../../core/l10n/qa_strings.dart';
 import '../../core/l10n/error_text.dart';
 import '../../core/l10n/guide_strings.dart';
 import '../../core/theme/palette.dart';
@@ -58,6 +59,30 @@ class _ChatScreenState extends State<ChatScreen> {
   static const Duration chatWindow = Duration(minutes: 10);
 
   bool _deciding = false;
+
+  Future<void> _confirmEnd(String name) async {
+    final AppStrings s = context.strings;
+    final bool? yes = await showDialog<bool>(
+      context: context,
+      builder: (BuildContext dialog) => AlertDialog(
+        title: Text(s.endChatConfirmTitle(name)),
+        content: Text(s.endChatConfirmBody(name)),
+        actions: <Widget>[
+          TextButton(
+            onPressed: () => Navigator.of(dialog).pop(false),
+            child: Text(s.endChatNo),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(dialog).pop(true),
+            child: Text(s.endChatYes),
+          ),
+        ],
+      ),
+    );
+    if (yes == true && mounted) {
+      await _decide('no');
+    }
+  }
 
   Future<void> _decide(String choice) async {
     final InteractionController interactions = context.interactions;
@@ -301,13 +326,28 @@ class _ChatScreenState extends State<ChatScreen> {
                     margin: EdgeInsets.zero,
                   ),
                 ),
+              // Ending a chat that is not working, at any moment (Avi,
+              // 13.12.2026: "after two minutes I knew it was not it"). It used
+              // to be grey 12px text nobody found.
               if (phase == DatePhase.waiting || phase == DatePhase.chatting)
-                Center(
-                  child: TextButton(
-                    onPressed: _deciding ? null : () => _decide('no'),
-                    child: Text(
-                      s.dateNotForMe,
-                      style: TextStyle(color: p.muted, fontSize: 12.5),
+                Padding(
+                  padding: const EdgeInsets.only(top: Insets.sm),
+                  child: Center(
+                    child: OutlinedButton.icon(
+                      onPressed: _deciding
+                          ? null
+                          : () => _confirmEnd(otherName),
+                      icon: const Icon(Icons.logout_rounded, size: 18),
+                      label: Text(s.endChat),
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: p.foreground,
+                        side: BorderSide(color: p.muted),
+                        shape: const StadiumBorder(),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: Insets.lg,
+                          vertical: Insets.sm,
+                        ),
+                      ),
                     ),
                   ),
                 ),

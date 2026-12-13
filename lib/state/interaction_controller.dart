@@ -138,6 +138,7 @@ class InteractionController extends ChangeNotifier {
         result.outcome != UpOutcome.quotaExhausted &&
         result.outcome != UpOutcome.failed) {
       _sentUpIds.add(personId);
+      _withdrawnUpIds.remove(personId);
     }
     // This device made the match and is already showing it; the poll must
     // not announce it a second time.
@@ -153,6 +154,24 @@ class InteractionController extends ChangeNotifier {
     notifyListeners();
     return result;
   }
+
+  /// Takes back an UP that has not become a match (QA, December 2026). The
+  /// "sent" state goes at once; the server is told after.
+  Future<bool> withdrawUp(String personId) async {
+    if (matchForPerson(personId) != null) {
+      return false;
+    }
+    _sentUpIds.remove(personId);
+    _withdrawnUpIds.add(personId);
+    notifyListeners();
+    await _guard(() => _interactions.withdrawUp(personId));
+    return _lastErrorCode == null;
+  }
+
+  /// Taken back on this device; the next poll may still say `youSentUp`
+  /// for a moment.
+  final Set<String> _withdrawnUpIds = <String>{};
+  bool isWithdrawn(String personId) => _withdrawnUpIds.contains(personId);
 
   /// A match made somewhere other than [sendUp] — answering a business
   /// card — and already celebrated by the screen that made it. The poll must

@@ -288,7 +288,7 @@ const TEMPLATE = String.raw`<!doctype html>
   <div class="brand"><img src="/site/icon-192.png" alt="" style="width:72px;height:72px;border-radius:16px;vertical-align:middle"> <span style="color:#1b1023">App</span>Date</div>
   <div class="name" id="s-name"></div>
   <div id="s-qr"></div>
-  <div class="cta">סרקו כדי לראות מי כאן עכשיו ולשלוח UP</div>
+  <div class="cta">סרקו כדי לראות מי כאן עכשיו ולשלוח Wink</div>
   <div class="small">כניסה לשעה · מאומת לפי מיקום · קוד: <span id="s-code" dir="ltr"></span></div>
   <button class="noprint" onclick="window.print()">🖨 הדפסה</button>
 </div>
@@ -634,7 +634,7 @@ const TEMPLATE = String.raw`<!doctype html>
   function verifyPill(u) {
     if (u.verification === 'approved') return pill('✓ מאומת', 'ok');
     if (u.verification === 'pending') return pill('ממתין לאימות', 'warn');
-    if (u.graceEndsAt) return pill('בחסד עד ' + new Date(u.graceEndsAt).toLocaleTimeString('he-IL', { hour: '2-digit', minute: '2-digit' }), 'warn');
+    if (u.graceEndsAt) return pill('בחסד עד ' + new Date(u.graceEndsAt).toLocaleString('he-IL', { day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' }), 'warn');
     if (u.verification === 'rejected') return pill('אימות נדחה', 'bad');
     return pill('לא מאומת');
   }
@@ -659,7 +659,7 @@ const TEMPLATE = String.raw`<!doctype html>
         ['ממתינים לאימות', st.pendingVerifications, st.pendingVerifications ? 'hot' : ''],
         ['Matches', st.matches],
         ['Matches השבוע', st.matchesWeek],
-        ['UP ב-24ש\'', st.upsDay],
+        ['Wink ב-24ש\'', st.upsDay],
         ['הודעות 24ש\'', st.messagesDay],
         ['דיווחים פתוחים', st.openReports, st.openReports ? 'hot' : ''],
         ['מושעים', st.suspended]
@@ -740,7 +740,7 @@ const TEMPLATE = String.raw`<!doctype html>
             u.phone ? el('span', { dir: 'ltr', text: u.phone }) : null
           ]),
           el('div', { class: 'nums' }, [
-            num('UP נשלחו', u.counts.upsSent), num('UP התקבלו', u.counts.upsReceived),
+            num('Wink נשלחו', u.counts.upsSent), num('Wink התקבלו', u.counts.upsReceived),
             num('Matches', u.counts.matches), num('הודעות', u.counts.messagesSent),
             num('תמונות', u.photoCount)
           ])
@@ -842,7 +842,7 @@ const TEMPLATE = String.raw`<!doctype html>
     }
     acts.appendChild(el('button', { class: 'danger', text: '🗑 מחיקה מלאה', onclick: function () {
       var name = u.firstName || 'מחק';
-      var typed = prompt('מחיקה סופית: החשבון, התמונות, ה-UP, ה-Matches וההודעות — הכל נמחק ואין דרך חזרה.\nכדי לאשר הקלידו: ' + name, '');
+      var typed = prompt('מחיקה סופית: החשבון, התמונות, ה-Wink, ה-Matches וההודעות — הכל נמחק ואין דרך חזרה.\nכדי לאשר הקלידו: ' + name, '');
       if (typed === null) return;
       if (typed.trim() !== name) return say('לא נמחק — השם לא תאם');
       api('DELETE', '/admin/users/' + u.id).then(function () {
@@ -865,7 +865,7 @@ const TEMPLATE = String.raw`<!doctype html>
     row('פעילות אחרונה', u.live ? 'Live עכשיו' : when(u.lastSeenAt));
     row('תנאי שימוש', u.termsAcceptedAt ? when(u.termsAcceptedAt) : 'לא אושרו');
     row('מכשירים עם התראות', u.counts.devices);
-    row('UP', u.counts.upsSent + ' נשלחו · ' + u.counts.upsReceived + ' התקבלו');
+    row('Wink', u.counts.upsSent + ' נשלחו · ' + u.counts.upsReceived + ' התקבלו');
     row('נחסם ע"י', u.counts.blockedBy || null);
     row('מזהה', el('code', { dir: 'ltr', style: 'font-size:12px', text: u.id }));
     p.appendChild(kv);

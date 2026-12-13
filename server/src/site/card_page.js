@@ -61,8 +61,8 @@ export function cardPage({ token, firstName, hasPhoto, verified }) {
   <div class="card-photo">${photo}</div>
   <h1 class="card-name">${esc(name)}</h1>
   ${verified ? '<span class="badge">✓ פנים מאומתות</span>' : ''}
-  <p class="lead muted">${esc(name)} נתן/ה לך את הכרטיס שלו/ה. רוצה להמשיך להכיר? שלח/י UP — ותיפתח לכם שיחה.</p>
-  <a class="btn-up" href="/app?card=${encodeURIComponent(token)}">תן UP ↑</a>
+  <p class="lead muted">${esc(name)} נתן/ה לך את הכרטיס שלו/ה. רוצה להמשיך להכיר? שלח/י Wink — ותיפתח לכם שיחה.</p>
+  <a class="btn-up" href="/app?card=${encodeURIComponent(token)}">שלח Wink 😉</a>
   <p class="fine muted">נרשמים בדקה, עם אימות פנים — בלי להוריד כלום. <a href="/">מה זה AppDate?</a></p>`,
   );
 }

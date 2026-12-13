@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../../core/l10n/app_localizations.dart';
 import '../../core/l10n/app_strings.dart';
 import '../../core/l10n/dating_strings.dart';
+import '../../core/l10n/qa_strings.dart';
 import '../../core/l10n/error_text.dart';
 import '../../core/theme/palette.dart';
 import '../../core/theme/tokens.dart';
@@ -111,7 +112,17 @@ class _PeopleViewerScreenState extends State<PeopleViewerScreen> {
   void _queueUp(NearbyPerson person, {required bool hasNext}) {
     final AppStrings s = context.strings;
     final ScaffoldMessengerState messenger = ScaffoldMessenger.of(context);
-    if (_isPending(person.id) || _interactions.hasSentUpTo(person.id) || person.youSentUp) {
+    if (_isPending(person.id) ||
+        _interactions.hasSentUpTo(person.id) ||
+        (person.youSentUp && !_interactions.isWithdrawn(person.id))) {
+      return;
+    }
+    // In a chat with someone else: on screen, but a Wink waits (13.12.2026).
+    if (person.inChat && _interactions.matchForPerson(person.id) == null) {
+      messenger.hideCurrentSnackBar();
+      messenger.showSnackBar(SnackBar(
+        content: Text(s.inChatLocked(person.nameFor(context.session.localeCode))),
+      ));
       return;
     }
     final bool isReply =
@@ -357,6 +368,21 @@ class _PersonPageState extends State<_PersonPage> {
     super.dispose();
   }
 
+  /// Takes back a Wink that has not been answered (QA, 13.12.2026).
+  Future<void> _withdraw(BuildContext context) async {
+    final ScaffoldMessengerState messenger = ScaffoldMessenger.of(context);
+    final AppStrings s = context.strings;
+    final String name = _person.nameFor(context.session.localeCode);
+    final InteractionController interactions = context.interactions;
+    final bool ok = await interactions.withdrawUp(_person.id);
+    messenger.hideCurrentSnackBar();
+    messenger.showSnackBar(SnackBar(
+      content: Text(
+        ok ? s.winkCancelled(name) : errorText(s, interactions.lastErrorCode),
+      ),
+    ));
+  }
+
   void _up({required bool sent, required bool locked}) {
     if (sent) {
       return;
@@ -374,13 +400,18 @@ class _PersonPageState extends State<_PersonPage> {
     final String localeCode = context.session.localeCode;
     final InteractionController interactions = context.interactions;
     final bool sent = widget.pending ||
-        _person.youSentUp ||
+        (_person.youSentUp && !interactions.isWithdrawn(_person.id)) ||
         interactions.hasSentUpTo(_person.id);
+    final bool matched = interactions.matchForPerson(_person.id) != null;
+    // Sent, not answered, and past the undo window: can be taken back.
+    final bool canWithdraw = sent && !widget.pending && !matched;
+    final bool busy = _person.inChat && !matched;
     final bool sentYou =
         _person.sentYouUp || interactions.incomingUpIds.contains(_person.id);
     final UpQuota? quota = widget.quota;
     // Out of UPs here, and this would be a new one (answering is free).
-    final bool locked = !sent && !sentYou && quota != null && quota.isSpent;
+    final bool locked =
+        busy || (!sent && !sentYou && quota != null && quota.isSpent);
     final List<String?> keys = _person.photoKeys.isEmpty
         ? const <String?>[null]
         : _person.photoKeys;
@@ -499,7 +530,7 @@ class _PersonPageState extends State<_PersonPage> {
                             ],
                           ),
                           child: Text(
-                            '⬆ ${s.sentYouUpBadge}',
+                            '😉 ${s.sentYouUpBadge}',
                             style: TextStyle(
                               color: p.onAmber,
                               fontWeight: FontWeight.w800,
@@ -516,18 +547,42 @@ class _PersonPageState extends State<_PersonPage> {
                             localeCode: localeCode,
                             hint: sent
                                 ? null
-                                : (locked ? s.upsSpentHere : s.upTapHint),
+                                : (busy
+                                    ? s.inChatLocked(_person.nameFor(localeCode))
+                                    : (locked ? s.upsSpentHere : s.upTapHint)),
                           ),
                         ),
                         const SizedBox(width: Insets.md),
-                        _UpButton(
-                          sent: sent,
-                          locked: locked,
-                          busy: false,
-                          label: sent ? s.upSentShort : s.upAction,
-                          onTap: sent
-                              ? null
-                              : () => _up(sent: sent, locked: locked),
+                        Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: <Widget>[
+                            _UpButton(
+                              sent: sent,
+                              locked: locked,
+                              busy: false,
+                              label: sent
+                                  ? s.upSentShort
+                                  : (busy ? s.inChatTag : s.upAction),
+                              onTap: sent
+                                  ? null
+                                  : () => _up(sent: sent, locked: locked),
+                            ),
+                            if (canWithdraw)
+                              TextButton(
+                                onPressed: () => _withdraw(context),
+                                style: TextButton.styleFrom(
+                                  foregroundColor: Colors.white70,
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: Insets.xs,
+                                  ),
+                                  minimumSize: const Size(0, 32),
+                                ),
+                                child: Text(
+                                  s.winkCancel,
+                                  style: const TextStyle(fontSize: 12),
+                                ),
+                              ),
+                          ],
                         ),
                       ],
                     ),
@@ -653,7 +708,7 @@ class _QuotaDots extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: <Widget>[
             Text(
-              'UP',
+              'Wink',
               style: TextStyle(
                 color: p.amber,
                 fontWeight: FontWeight.w900,
@@ -844,7 +899,8 @@ class _UpButtonState extends State<_UpButton>
   late final AnimationController _pulse = AnimationController(
     vsync: this,
     duration: const Duration(milliseconds: 1400),
-  )..repeat(reverse: true);
+  // Three pulses to draw the eye, then still (battery: see _GoLiveButton).
+  )..repeat(reverse: true, count: 3);
 
   @override
   void dispose() {
@@ -891,7 +947,7 @@ class _UpButtonState extends State<_UpButton>
                         ? Icons.check_rounded
                         : (locked
                             ? Icons.lock_rounded
-                            : Icons.arrow_upward_rounded),
+                            : Icons.favorite_rounded),
                     color: ink,
                     size: 30,
                   ),

@@ -1,4 +1,7 @@
 import 'dart:async';
+import 'dart:convert';
+
+import '../../core/foreground.dart';
 
 import '../../domain/entities/geo_fix.dart';
 import '../../domain/entities/live_intent.dart';
@@ -28,7 +31,16 @@ class ApiPresenceRepository implements PresenceRepository {
   })  : _client = client,
         _locate = locate,
         _onPeople = onPeople,
-        _onError = onError;
+        _onError = onError {
+    Foreground.instance.active.addListener(_onForeground);
+  }
+
+  /// Back on screen: catch up at once instead of waiting for the next tick.
+  void _onForeground() {
+    if (Foreground.instance.isActive && _session != null) {
+      unawaited(_resolve());
+    }
+  }
 
   final ApiClient _client;
 
@@ -48,6 +60,10 @@ class ApiPresenceRepository implements PresenceRepository {
 
   Timer? _poll;
   LiveSession? _session;
+
+  /// The people list as last delivered. An unchanged poll is not delivered:
+  /// every delivery rebuilds the home screen and its photo grid.
+  String _lastPeople = '';
   bool _inFlight = false;
   bool _rearming = false;
 
@@ -65,8 +81,9 @@ class ApiPresenceRepository implements PresenceRepository {
   static const Duration _pollInterval = Duration(seconds: 5);
 
   /// How often area mode re-reads the location. Often enough that a walk to
-  /// the next street counts, rarely enough not to drain a battery.
-  static const Duration _fixInterval = Duration(seconds: 60);
+  /// the next street counts, rarely enough not to drain a battery: every read
+  /// can wake the GPS chip.
+  static const Duration _fixInterval = Duration(minutes: 3);
 
   LiveSession? get session => _session;
 
@@ -92,6 +109,7 @@ class ApiPresenceRepository implements PresenceRepository {
     _session = _sessionFrom(result, now, now.add(duration));
     _intent = _session!.intent;
     _observedTokens.clear();
+    _lastPeople = '';
     _controller.add(const <NearbyPerson>[]);
     _emitRoom(_session!.venueCode, 0, _session!.venueName);
 
@@ -165,6 +183,7 @@ class ApiPresenceRepository implements PresenceRepository {
     _poll = null;
     _session = null;
     _observedTokens.clear();
+    _lastPeople = '';
     _venue = '';
     _fix = null;
     if (!_controller.isClosed) {
@@ -219,7 +238,10 @@ class ApiPresenceRepository implements PresenceRepository {
   }
 
   Future<void> _resolve() async {
-    if (_session == null || _inFlight) {
+    // Not on screen: nobody is looking at the list, and every request keeps
+    // the radio awake. The server keeps the session; [_onForeground] catches
+    // up when the person comes back.
+    if (_session == null || _inFlight || !Foreground.instance.isActive) {
       return;
     }
     _inFlight = true;
@@ -232,12 +254,16 @@ class ApiPresenceRepository implements PresenceRepository {
           if (fix != null) ...fix.toJson(),
         },
       );
-      final List<NearbyPerson> people = ApiMappers.list(result['people'])
-          .map(ApiMappers.nearbyPerson)
-          .toList(growable: false);
-      _onPeople?.call(people);
-      if (!_controller.isClosed) {
-        _controller.add(people);
+      final String signature = jsonEncode(result['people']);
+      if (signature != _lastPeople) {
+        _lastPeople = signature;
+        final List<NearbyPerson> people = ApiMappers.list(result['people'])
+            .map(ApiMappers.nearbyPerson)
+            .toList(growable: false);
+        _onPeople?.call(people);
+        if (!_controller.isClosed) {
+          _controller.add(people);
+        }
       }
       _intent = LiveIntent.fromWire(ApiMappers.string(result['intent']));
       _emitRoom(
@@ -289,6 +315,7 @@ class ApiPresenceRepository implements PresenceRepository {
 
   @override
   void dispose() {
+    Foreground.instance.active.removeListener(_onForeground);
     _poll?.cancel();
     _poll = null;
     _controller.close();

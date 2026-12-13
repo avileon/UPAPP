@@ -47,7 +47,8 @@ test('operator: users, suspension, verification, reports, delete', async (t) => 
     assert.equal(o.firstName, 'Omer');
     assert.equal(o.phone, '+972501110002');
     assert.equal(o.verification, 'none');
-    assert.equal(o.graceEndsAt, null, 'no grace without a face check waiting for review');
+    // Quick sign-up (13.12.2026): a new account has 48 hours to pass.
+    assert.ok(o.graceEndsAt, 'a new account is inside its sign-up window');
     assert.equal(o.counts.matches, 1);
     assert.equal(o.counts.reportsOpen, 1);
     assert.ok(o.lastSeenAt);

@@ -70,10 +70,10 @@ class _HowItWorksScreenState extends State<HowItWorksScreen> {
       _GuidePage(
         art: _GlowOrb(
           child: Text(
-            'UP',
+            'Wink',
             style: TextStyle(
               color: p.onAmber,
-              fontSize: 46,
+              fontSize: 40,
               fontWeight: FontWeight.w900,
               letterSpacing: 1,
             ),

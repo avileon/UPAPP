@@ -57,7 +57,7 @@ export class WalletSigner {
         contentDescription: { defaultValue: { language: 'he', value: 'AppDate' } },
       },
       cardTitle: { defaultValue: { language: 'he', value: 'AppDate · כרטיס ביקור' } },
-      subheader: { defaultValue: { language: 'he', value: 'סרקו ותנו UP' } },
+      subheader: { defaultValue: { language: 'he', value: 'סרקו ושלחו Wink' } },
       header: { defaultValue: { language: 'he', value: firstName || 'AppDate' } },
       barcode: { type: 'QR_CODE', value: cardUrl, alternateText: 'appdate.co.il' },
       linksModuleData: {

@@ -230,6 +230,9 @@ class _FakeRepository implements InteractionRepository {
   void markRead(String matchId) => readIds.add(matchId);
 
   @override
+  Future<void> withdrawUp(String personId) async {}
+
+  @override
   Set<String> get passedIds => const <String>{};
 
   @override

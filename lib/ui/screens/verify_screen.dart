@@ -5,12 +5,14 @@ import 'package:camera/camera.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 
+import '../../core/foreground.dart';
 import '../../core/l10n/app_localizations.dart';
 import '../../core/l10n/app_strings.dart';
 import '../../core/l10n/dating_strings.dart';
 import '../../core/l10n/error_text.dart';
 import '../../core/theme/palette.dart';
 import '../../core/theme/tokens.dart';
+import '../../data/device/device_info.dart';
 import '../../state/app_scope.dart';
 import '../../state/push_controller.dart';
 import '../../state/verification_controller.dart';
@@ -611,10 +613,20 @@ class _LiveCaptureScreenState extends State<LiveCaptureScreen> {
   @override
   void initState() {
     super.initState();
+    Foreground.instance.active.addListener(_onForeground);
     unawaited(_open());
   }
 
+  /// Leaving the app mid-check ends the attempt: the camera must not keep
+  /// running in a pocket, and frames shot while away would be useless anyway.
+  void _onForeground() {
+    if (!Foreground.instance.isActive && mounted) {
+      Navigator.of(context).maybePop();
+    }
+  }
+
   Future<void> _open() async {
+    CameraController? opened;
     try {
       final List<CameraDescription> cameras = await availableCameras();
       if (cameras.isEmpty) {
@@ -629,6 +641,7 @@ class _LiveCaptureScreenState extends State<LiveCaptureScreen> {
         ResolutionPreset.medium,
         enableAudio: false,
       );
+      opened = controller;
       await controller.initialize();
       if (!mounted) {
         await controller.dispose();
@@ -639,6 +652,10 @@ class _LiveCaptureScreenState extends State<LiveCaptureScreen> {
       await Future<void>.delayed(const Duration(milliseconds: 900));
       await _run();
     } catch (_) {
+      // A controller that failed half-way may still hold the camera.
+      if (opened != null && !identical(opened, _camera)) {
+        unawaited(opened.dispose().catchError((Object _) {}));
+      }
       if (mounted) {
         setState(() => _error = context.strings.cameraDenied);
       }
@@ -682,7 +699,18 @@ class _LiveCaptureScreenState extends State<LiveCaptureScreen> {
 
   @override
   void dispose() {
-    unawaited(_camera?.dispose());
+    Foreground.instance.active.removeListener(_onForeground);
+    final CameraController? camera = _camera;
+    _camera = null;
+    unawaited(() async {
+      try {
+        await camera?.dispose();
+      } catch (_) {}
+      stopAllCameras();
+      // A start still in flight when the screen closed (QA, December 2026).
+      await Future<void>.delayed(const Duration(milliseconds: 1500));
+      stopAllCameras();
+    }());
     super.dispose();
   }
 

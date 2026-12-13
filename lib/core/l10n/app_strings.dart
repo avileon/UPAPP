@@ -540,8 +540,8 @@ class AppStrings {
         'AppDate מראה רק אנשים שבחרו להיות זמינים ונמצאים ממש לידך. בלי מפה, בלי מרחק, בלי גלילה אינסופית.',
     introPoint1Title: 'אתה בוחר מתי אתה גלוי',
     introPoint1Body: 'מצב Live נדלק לזמן קצוב ונכבה לבד.',
-    introPoint2Title: 'UP הוא פרטי',
-    introPoint2Body: 'אף אחד לא יודע ששלחת UP עד שגם הוא שלח.',
+    introPoint2Title: 'Wink הוא פרטי',
+    introPoint2Body: 'אף אחד לא יודע ששלחת Wink עד שגם הוא שלח.',
     introPoint3Title: 'רק מי שבאמת כאן',
     introPoint3Body: 'סורקים QR במקום או בוחרים "באזור שלי". אנחנו לא שומרים איפה היית.',
     ageGate: 'אני מעל גיל 18 (18+) ומאשר/ת את תנאי השימוש ומדיניות הפרטיות',
@@ -608,16 +608,16 @@ class AppStrings {
     notLiveTitle: 'אתה לא Live',
     notLiveBody: 'הדלק Live כדי לראות מי בסביבה.',
     nearYouNow: 'קרוב אליך עכשיו',
-    upSentLabel: 'שלחת UP',
-    upBack: 'שלח UP בחזרה',
+    upSentLabel: 'שלחת Wink',
+    upBack: 'שלח Wink בחזרה',
     pass: 'דלג',
     passedAway: 'לא יופיע שוב ב-Live הזה',
-    matchTitle: 'It’s an UP!',
+    matchTitle: 'It’s a Match! 😉',
     sayHi: 'שלח הודעה',
     keepLooking: 'תמשיך להסתכל',
     chatsTitle: 'שיחות',
     noMatchesTitle: 'עוד אין Match',
-    noMatchesBody: 'Match נוצר רק כששניכם שלחתם UP.',
+    noMatchesBody: 'Match נוצר רק כששניכם שלחתם Wink.',
     newTag: 'חדש',
     intentQuestion: 'למה אתה כאן עכשיו?',
     intentMeet: 'להכיר אנשים',
@@ -690,7 +690,7 @@ class AppStrings {
     unitHourShort: 'שע׳',
     unitDayShort: 'ימ׳',
     messageHint: 'כתוב הודעה…',
-    chatOpener: 'שניכם שלחתם UP. מישהו צריך להתחיל.',
+    chatOpener: 'שניכם שלחתם Wink. מישהו צריך להתחיל.',
     realityTitle: 'התמונות תאמו?',
     realityNote:
         'זו לא הצבעה על מראה. זו בדיקת אמינות תמונות בלבד, והיא אנונימית לחלוטין.',
@@ -771,7 +771,7 @@ class AppStrings {
     demoBody:
         'אין BLE אמיתי ואין שרת ב-Milestone 1. הכפתורים כאן מדמים אירועים שבאפליקציה האמיתית יגיעו מהרדיו ומהשרת.',
     demoDiscover: 'גלה עוד אדם בסביבה',
-    demoIncomingUp: 'מישהו שלח לך UP',
+    demoIncomingUp: 'מישהו שלח לך Wink',
     demoForceMatch: 'צור Match מיידי',
     demoReset: 'אפס הכל',
     tabHome: 'בית',
@@ -802,7 +802,7 @@ class AppStrings {
         'AppDate only shows people who chose to be available and are right next to you. No map, no distance, no endless scroll.',
     introPoint1Title: 'You choose when you’re visible',
     introPoint1Body: 'Live runs on a timer and turns itself off.',
-    introPoint2Title: 'An UP is private',
+    introPoint2Title: 'A Wink is private',
     introPoint2Body: 'Nobody knows you sent one until they send one too.',
     introPoint3Title: 'Only people who are really here',
     introPoint3Body: 'Scan the QR at a place or pick "around me". We don’t store where you’ve been.',
@@ -874,16 +874,16 @@ class AppStrings {
     notLiveTitle: 'You’re not Live',
     notLiveBody: 'Turn Live on to see who’s around.',
     nearYouNow: 'Near you right now',
-    upSentLabel: 'UP sent',
-    upBack: 'UP them back',
+    upSentLabel: 'Wink sent',
+    upBack: 'Wink back',
     pass: 'Pass',
     passedAway: 'Won’t show again this session',
-    matchTitle: 'It’s an UP!',
+    matchTitle: 'It’s a Match! 😉',
     sayHi: 'Say something',
     keepLooking: 'Keep looking',
     chatsTitle: 'Chats',
     noMatchesTitle: 'No matches yet',
-    noMatchesBody: 'A match only happens when you both sent an UP.',
+    noMatchesBody: 'A match only happens when you both sent a Wink.',
     newTag: 'New',
     intentQuestion: 'Why are you out right now?',
     intentMeet: 'Meet people',
@@ -960,7 +960,7 @@ class AppStrings {
     unitHourShort: 'h',
     unitDayShort: 'd',
     messageHint: 'Message…',
-    chatOpener: 'You both sent an UP. Someone has to start.',
+    chatOpener: 'You both sent a Wink. Someone has to start.',
     realityTitle: 'Did the photos match?',
     realityNote:
         'This is not a vote on looks. It only checks photo honesty, and it is completely anonymous.',
@@ -1042,7 +1042,7 @@ class AppStrings {
     demoBody:
         'No real BLE and no server in Milestone 1. These buttons fake the events the real app would get from the radio and the backend.',
     demoDiscover: 'Discover one more person',
-    demoIncomingUp: 'Someone sends you an UP',
+    demoIncomingUp: 'Someone sends you a Wink',
     demoForceMatch: 'Force a match',
     demoReset: 'Reset everything',
     tabHome: 'Home',
@@ -1069,11 +1069,11 @@ class AppStrings {
 // and every locale keeps control of its own word order.
 // ---------------------------------------------------------------------------
 
-String _heUpSentTo(String name) => 'UP נשלח אל $name. אם גם הוא ישלח — תדע.';
+String _heUpSentTo(String name) => 'Wink נשלח אל $name. אם גם הוא ישלח — תדע.';
 String _enUpSentTo(String name) =>
-    'UP sent to $name. If they send one too, you’ll know.';
+    'Wink sent to $name. If they send one too, you’ll know.';
 
-String _heMatchBody(String name) => 'גם $name שלח לך UP. עכשיו אתם יכולים לדבר.';
+String _heMatchBody(String name) => 'גם $name שלח לך Wink. עכשיו אתם יכולים לדבר.';
 String _enMatchBody(String name) => '$name sent you one too. Go say something.';
 
 String _heRealityBody(String name) =>
@@ -1105,9 +1105,9 @@ String _enPeopleNearby(int count) {
 }
 
 String _heIncomingUps(int count) =>
-    count == 1 ? 'מישהו שלח לך UP' : '$count אנשים שלחו לך UP';
+    count == 1 ? 'מישהו שלח לך Wink' : '$count אנשים שלחו לך Wink';
 String _enIncomingUps(int count) =>
-    count == 1 ? 'Someone sent you an UP' : '$count people sent you an UP';
+    count == 1 ? 'Someone sent you a Wink' : '$count people sent you a Wink';
 
 String _heAgeYears(int years) => 'גיל $years';
 String _enAgeYears(int years) => 'Age $years';

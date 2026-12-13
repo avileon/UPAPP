@@ -10,7 +10,6 @@ import '../screens/match_screen.dart';
 import '../screens/my_card_screen.dart';
 import '../screens/otp_screen.dart';
 import '../screens/people_viewer_screen.dart';
-import '../screens/permissions_screen.dart';
 import '../screens/phone_screen.dart';
 import '../screens/photos_setup_screen.dart';
 import '../screens/profile_setup_screen.dart';
@@ -29,7 +28,9 @@ abstract final class Routes {
   static const String otp = '/otp';
   static const String profileSetup = '/profile-setup';
   static const String photosSetup = '/photos-setup';
-  static const String permissions = '/permissions';
+  /// Route argument for the sign-up path through the profile and photo
+  /// screens, which are also reachable from "Me" for editing.
+  static const String onboarding = 'onboarding';
   static const String howItWorks = '/how-it-works';
   static const String main = '/main';
   static const String profilePreview = '/profile';
@@ -61,8 +62,6 @@ abstract final class Routes {
         page = const ProfileSetupScreen();
       case photosSetup:
         page = const PhotosSetupScreen();
-      case permissions:
-        page = const PermissionsScreen();
       case howItWorks:
         page = const HowItWorksScreen();
       case main:

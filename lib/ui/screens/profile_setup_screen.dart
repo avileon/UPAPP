@@ -152,8 +152,19 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
       );
       return;
     }
-    await Navigator.of(context).pushNamed(Routes.photosSetup);
+    if (_onboarding) {
+      await Navigator.of(context)
+          .pushNamed(Routes.photosSetup, arguments: Routes.onboarding);
+    } else {
+      Navigator.of(context).pop();
+    }
   }
+
+  /// Signing up rather than editing from "Me". Sign-up asks only what the
+  /// room needs (QA, 13.12.2026): name, age, I am. Who you are looking for
+  /// follows from "I am"; a line about you can wait for "Me".
+  bool get _onboarding =>
+      ModalRoute.of(context)?.settings.arguments == Routes.onboarding;
 
   @override
   Widget build(BuildContext context) {
@@ -240,6 +251,7 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
                     ),
                   ],
                 ),
+                if (!_onboarding) ...<Widget>[
                 const SizedBox(height: Insets.lg),
                 SectionLabel(s.interestedIn),
                 const SizedBox(height: Insets.sm),
@@ -276,6 +288,7 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
                     counterText: '',
                   ),
                 ),
+                ],
                 const SizedBox(height: Insets.xl),
                 // At the end of the form, where the scroll ends — not pinned
                 // under the keyboard where nobody found it.

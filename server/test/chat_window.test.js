@@ -87,24 +87,42 @@ test('chat, decision and the closed room', async (t) => {
     assert.equal((await send(other.a, other.matchId, 'by the bar')).status, 201);
   });
 
-  await t.test('a match closes the room; "not a match" opens it', async () => {
+  await t.test('a match holds nobody until someone replies', async () => {
+    const { a, b, matchId } = await matchedPair();
+    const c = await s.signUp('+972559990004', { gender: 'female', interestedIn: 'men' });
+    await join(c);
+    assert.equal((await s.nearby(a)).body.inDate, null);
+    const seen = (await s.nearby(c)).body.people.find((p) => p.id === a.id);
+    assert.equal(seen.inChat, false);
+    assert.equal((await send(a, matchId, 'hi')).status, 201);
+    // Still only an opener: free.
+    assert.equal((await s.nearby(a)).body.inDate, null);
+    assert.equal((await send(b, matchId, 'hey')).status, 201);
+    assert.equal((await s.nearby(a)).body.inDate.matchId, matchId);
+  });
+
+  await t.test('in a chat: still in the room, tagged, and UPs wait', async () => {
     const { a, b, matchId } = await matchedPair();
     const c = await s.signUp('+972559990001', { gender: 'female', interestedIn: 'men' });
     await join(c);
+    await send(a, matchId, 'hi');
+    await send(b, matchId, 'hey');
 
     const fromA = await s.nearby(a);
-    assert.deepEqual(fromA.body.people.map((p) => p.id), [b.id]);
     assert.equal(fromA.body.inDate.matchId, matchId);
+    assert.ok(fromA.body.people.some((p) => p.id === c.id), 'a still sees the room');
+    assert.equal(fromA.body.people.find((p) => p.id === b.id).inChat, false, 'not busy with you');
     const fromC = await s.nearby(c);
-    assert.ok(!fromC.body.people.some((p) => p.id === a.id), 'a is out of the room');
+    assert.equal(fromC.body.people.find((p) => p.id === a.id).inChat, true, 'a is on screen, tagged');
     assert.equal((await s.call('POST', `/likes/${a.id}`, { token: c.token })).body.error, 'person_unavailable');
     assert.equal((await s.call('POST', `/likes/${c.id}`, { token: a.token })).body.error, 'in_a_date');
 
     assert.equal((await decide(b, matchId, 'no')).status, 200);
     const after = await s.nearby(a);
     assert.equal(after.body.inDate, null);
-    assert.ok(after.body.people.some((p) => p.id === c.id), 'c is back');
+    assert.ok(after.body.people.some((p) => p.id === c.id), 'c is there');
     assert.ok(!after.body.people.some((p) => p.id === b.id), 'b is hidden for the visit');
+    assert.equal((await s.nearby(c)).body.people.find((p) => p.id === a.id).inChat, false);
     assert.equal((await send(a, matchId, 'hm')).status, 403);
   });
 

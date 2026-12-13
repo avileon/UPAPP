@@ -14,20 +14,20 @@ extension DatingStrings on AppStrings {
   // -- the UP allowance --------------------------------------------------
 
   String upsLeftHere(int left, int limit) => _t(
-        left == 1 ? 'נשאר לך UP אחד כאן הלילה' : 'נשארו לך $left מתוך $limit UP כאן הלילה',
-        left == 1 ? 'One UP left here tonight' : '$left of $limit UPs left here tonight',
+        left == 1 ? 'נשאר לך Wink אחד כאן הלילה' : 'נשארו לך $left מתוך $limit Wink כאן הלילה',
+        left == 1 ? 'One Wink left here tonight' : '$left of $limit Winks left here tonight',
       );
   String get upsSpentHere => _t(
-        'נגמרו ה-UP שלך כאן הלילה. מחר — 4 חדשים, או במקום אחר.',
-        'No UPs left here tonight. Four new ones tomorrow, or at another place.',
+        'נגמרו ה-Wink שלך כאן הלילה. מחר — 4 חדשים, או במקום אחר.',
+        'No Winks left here tonight. Four new ones tomorrow, or at another place.',
       );
   String get upsReplyFree => _t(
-        'להחזיר UP למי ששלח לך — תמיד בחינם',
-        'Sending an UP back is always free',
+        'להחזיר Wink למי ששלח לך — תמיד בחינם',
+        'Sending a Wink back is always free',
       );
-  String upPendingTo(String name) => _t('UP ל$name', 'UP to $name');
+  String upPendingTo(String name) => _t('Wink ל$name', 'Wink to $name');
   String get upUndo => _t('ביטול', 'Undo');
-  String get upTapHint => _t('לוחצים על כפתור ה-UP כדי לשלוח', 'Press the UP button to send');
+  String get upTapHint => _t('לוחצים על כפתור ה-Wink כדי לשלוח', 'Press the Wink button to send');
   String get peopleHereTitle => _t('מי כאן', 'Who is here');
   String get nobodyHereYet => _t('עוד אין אף אחד. נשארים — אנשים מגיעים.',
       'Nobody yet. Stay — people arrive.');
@@ -69,8 +69,8 @@ extension DatingStrings on AppStrings {
         'This chat has ended. The room is open again.',
       );
   String inDateBanner(String name) => _t(
-        name.isEmpty ? 'יש לך התאמה — החדר מושהה עד שתחליטו' : 'יש לך התאמה עם $name — החדר מושהה עד שתחליטו',
-        name.isEmpty ? 'You have a match — the room is paused until you decide' : 'You matched with $name — the room is paused until you decide',
+        name.isEmpty ? 'את/ה באמצע שיחה — Wink חדשים מחכים עד שתחליטו' : 'את/ה באמצע שיחה עם $name — Wink חדשים מחכים עד שתחליטו',
+        name.isEmpty ? 'You are in a chat — new Winks wait until you decide' : 'You are in a chat with $name — new Winks wait until you decide',
       );
   String get inDateOpenChat => _t('לצ\'אט', 'Open chat');
   String get liveOffStatus => _t('לא ב-LIVE · אף אחד לא רואה אותך', 'Not LIVE · nobody can see you');
@@ -197,9 +197,9 @@ extension DatingStrings on AppStrings {
 
   // -- people viewer -------------------------------------------------------
 
-  String get upAction => 'UP';
+  String get upAction => 'Wink';
   String get upSentShort => _t('נשלח', 'Sent');
-  String get sentYouUpBadge => _t('שלח/ה לך UP', 'Sent you an UP');
+  String get sentYouUpBadge => _t('שלח/ה לך Wink', 'Sent you a Wink');
   String get noOneLeft => _t('אין עוד אנשים כרגע', 'Nobody else right now');
   String photoOf(int index, int count) =>
       _t('תמונה $index מתוך $count', 'Photo $index of $count');
@@ -207,13 +207,13 @@ extension DatingStrings on AppStrings {
   // -- celebrations --------------------------------------------------------
 
   String incomingUpTitle(String name) =>
-      _t('$name שלח/ה לך UP!', '$name sent you an UP!');
+      _t('$name שלח/ה לך Wink!', '$name sent you a Wink!');
   String get incomingUpBody =>
-      _t('נמצאים כאן עכשיו. מחזירים?', 'They are here right now. UP back?');
-  String get upBackAction => _t('UP בחזרה', 'UP back');
+      _t('נמצאים כאן עכשיו. מחזירים?', 'They are here right now. Wink back?');
+  String get upBackAction => _t('Wink בחזרה', 'Wink back');
   String get laterAction => _t('אחר כך', 'Later');
   String newMatchTitle(String name) =>
-      _t('את/ה ו-$name — יש UP הדדי!', 'You and $name — it is mutual!');
+      _t('את/ה ו-$name — יש Wink הדדי!', 'You and $name — it is mutual!');
   String get openChat => _t('לשיחה', 'Open chat');
 
   // -- hide and block ------------------------------------------------------
@@ -232,8 +232,8 @@ extension DatingStrings on AppStrings {
   String get blockedTitle => _t('חסומים', 'Blocked');
   String get blockedEmpty => _t('אין אף אחד ברשימה', 'Nobody here');
   String get blockedBody => _t(
-        'שחרור חסימה מאפשר לכם לראות זה את זה שוב. UP והתאמות שנמחקו לא חוזרים.',
-        'Unblocking lets you see each other again. Deleted UPs and matches do not come back.',
+        'שחרור חסימה מאפשר לכם לראות זה את זה שוב. Wink והתאמות שנמחקו לא חוזרים.',
+        'Unblocking lets you see each other again. Deleted Winks and matches do not come back.',
       );
   String get unblock => _t('שחרור', 'Unblock');
   String unblockedDone(String name) =>
@@ -367,10 +367,11 @@ extension DatingStrings on AppStrings {
       case 'chat_time_up':
         return chatTimeUpBody;
       case 'in_a_date':
-        return _t('יש לך התאמה פתוחה. קודם מחליטים שם — ואז החדר נפתח שוב.',
-            'You have an open match. Decide there first — then the room opens again.');
+        return _t('את/ה באמצע שיחה. קודם מחליטים שם — ואז אפשר לשלוח Wink שוב.',
+            'You are in a chat. Decide there first — then you can Wink again.');
       case 'person_unavailable':
-        return _t('האדם הזה כבר באמצע התאמה.', 'This person is already in a match.');
+        return _t('באמצע שיחה עכשיו. אפשר לשלוח Wink כשהיא תסתיים.',
+            'In a chat right now. You can Wink once it ends.');
       case 'chat_not_started':
         return _t('אפשר לבחור אחרי שמישהו ענה.', 'You can choose once someone has replied.');
       case 'match_closed':
@@ -385,6 +386,9 @@ extension DatingStrings on AppStrings {
       case 'location_denied':
         return _t('צריך לאשר גישה למיקום כדי להיכנס.',
             'Location access is needed to join.');
+      case 'location_blocked':
+        return _t('המיקום חסום לאתר בדפדפן. צריך לפתוח אותו בהגדרות.',
+            'Location is blocked for this site. It has to be allowed in settings.');
       case 'location_off':
         return _t('שירותי המיקום כבויים בטלפון.', 'Location services are off.');
       case 'location_timeout':

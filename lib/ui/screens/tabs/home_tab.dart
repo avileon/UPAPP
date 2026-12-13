@@ -6,10 +6,10 @@ import '../../../core/l10n/app_localizations.dart';
 import '../../../core/l10n/app_strings.dart';
 import '../../../core/l10n/guide_strings.dart';
 import '../../../core/l10n/dating_strings.dart';
+import '../../../core/l10n/qa_strings.dart';
 import '../../../core/l10n/error_text.dart';
 import '../../../core/theme/palette.dart';
 import '../../../core/theme/tokens.dart';
-import '../../../data/location/location_service.dart';
 import '../../../domain/entities/geo_fix.dart';
 import '../../../domain/entities/live_session.dart';
 import '../../../domain/entities/match_thread.dart';
@@ -19,6 +19,7 @@ import '../../../state/interaction_controller.dart';
 import '../../../state/live_controller.dart';
 import '../../../state/session_controller.dart';
 import '../../components/first_time_hint.dart';
+import '../../components/location_gate.dart';
 import '../../components/common.dart';
 import '../../components/note_field.dart';
 import '../../components/radar_view.dart';
@@ -179,10 +180,15 @@ class HomeTab extends StatelessWidget {
   static const double _liveRadarDiameter = 168;
   static const double _liveOrbDiameter = 100;
 
-  static String _formatRemaining(Duration d) {
-    final int minutes = d.inMinutes;
-    final int seconds = d.inSeconds % 60;
-    return '$minutes:${seconds.toString().padLeft(2, '0')}';
+  /// Whole minutes (rounded up) — the controller only rebuilds once a
+  /// minute — and seconds only in the last one.
+  static String _formatRemaining(Duration d, String localeCode) {
+    if (d.inMinutes < 1) {
+      final int seconds = d.inSeconds.clamp(0, 59);
+      return localeCode == 'he' ? '$seconds שנ\'' : '${seconds}s';
+    }
+    final int minutes = d.inMinutes + (d.inSeconds % 60 > 0 ? 1 : 0);
+    return localeCode == 'he' ? '$minutes דק\'' : '$minutes min';
   }
 }
 
@@ -262,7 +268,7 @@ class _LiveRoom extends StatelessWidget {
           ),
           Text(
             <String>[
-              '${s.visibleFor} ${HomeTab._formatRemaining(live.remaining)}',
+              '${s.visibleFor} ${HomeTab._formatRemaining(live.remaining, Localizations.localeOf(context).languageCode)}',
               if (live.upQuota != null)
                 live.upQuota!.isSpent
                     ? s.upsSpentHere
@@ -284,14 +290,18 @@ class _LiveRoom extends StatelessWidget {
             ),
           ],
           const SizedBox(height: Insets.md),
-          if (_roomHold(interactions) case final MatchThread held)
+          // In a chat: the chat on top, and the room stays on screen under it
+          // (Avi, 13.12.2026 — it used to empty).
+          if (_roomHold(interactions) case final MatchThread held) ...<Widget>[
             _InDateCard(
               match: held,
               name: context.people.byId(held.personId)?.nameFor(session.localeCode) ?? '',
               onOpen: () => Navigator.of(context)
                   .pushNamed(Routes.chat, arguments: held.id),
-            )
-          else if (ordered.isNotEmpty)
+            ),
+            const SizedBox(height: Insets.md),
+          ],
+          if (ordered.isNotEmpty)
             _PhotoGrid(
               people: ordered,
               localeCode: session.localeCode,
@@ -299,7 +309,8 @@ class _LiveRoom extends StatelessWidget {
                   person.sentYouUp ||
                   interactions.incomingUpIds.contains(person.id),
               isSentByYou: (NearbyPerson person) =>
-                  person.youSentUp || interactions.hasSentUpTo(person.id),
+                  (person.youSentUp && !interactions.isWithdrawn(person.id)) ||
+                  interactions.hasSentUpTo(person.id),
               onTap: (int index) => _openViewer(context, ordered, index: index),
             )
           else
@@ -450,6 +461,12 @@ class _PhotoTile extends StatelessWidget {
                     ),
                   ),
                 ),
+                if (person.inChat)
+                  PositionedDirectional(
+                    top: Insets.xs + 2,
+                    start: Insets.xs + 2,
+                    child: _InChatTag(label: context.strings.inChatTag),
+                  ),
                 if (sentYou)
                   PositionedDirectional(
                     top: Insets.xs + 2,
@@ -458,13 +475,46 @@ class _PhotoTile extends StatelessWidget {
                       width: 22,
                       height: 22,
                       decoration: BoxDecoration(shape: BoxShape.circle, color: p.amber),
-                      child: Icon(Icons.arrow_upward_rounded, size: 14, color: p.onAmber),
+                      child: Icon(Icons.favorite_rounded, size: 13, color: p.onAmber),
                     ),
                   ),
               ],
             ),
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// "In a chat" over a face: busy with someone else right now.
+class _InChatTag extends StatelessWidget {
+  const _InChatTag({required this.label});
+
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
+      decoration: BoxDecoration(
+        color: const Color(0xCC000000),
+        borderRadius: BorderRadius.circular(Radii.pill),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: <Widget>[
+          const Icon(Icons.chat_bubble_rounded, size: 11, color: Colors.white),
+          const SizedBox(width: 4),
+          Text(
+            label,
+            style: const TextStyle(
+              color: Colors.white,
+              fontSize: 11,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -602,10 +652,8 @@ Future<void> _toggleLive(BuildContext context) async {
 
   GeoFix? fix;
   if (context.backend.isConfigured) {
-    try {
-      fix = await context.location.currentFix();
-    } on LocationException catch (error) {
-      messenger.showSnackBar(SnackBar(content: Text(errorText(s, error.code))));
+    fix = await LocationGate.fix(context);
+    if (fix == null) {
       return;
     }
   }
@@ -869,7 +917,35 @@ class _GoLiveButtonState extends State<_GoLiveButton>
   late final AnimationController _breath = AnimationController(
     vsync: this,
     duration: const Duration(milliseconds: 3200),
-  )..repeat(reverse: true);
+  );
+
+  // A handful of breaths, then still. An animation that never ends keeps the
+  // whole screen repainting at the display's refresh rate (120 Hz on recent
+  // phones) for as long as the app is open — the single biggest battery cost
+  // the app had.
+  void _breathe() {
+    if (widget.isLive) {
+      _breath
+        ..stop()
+        ..value = 0;
+      return;
+    }
+    _breath.repeat(reverse: true, count: 4);
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _breathe();
+  }
+
+  @override
+  void didUpdateWidget(_GoLiveButton oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.isLive != widget.isLive) {
+      _breathe();
+    }
+  }
 
   @override
   void dispose() {
@@ -893,7 +969,7 @@ class _GoLiveButtonState extends State<_GoLiveButton>
           boxShadow: <BoxShadow>[
             BoxShadow(
               color: glow.withValues(alpha: isLive ? 0.35 : 0.55),
-              blurRadius: 60,
+              blurRadius: 28,
             ),
           ],
         ),
@@ -978,7 +1054,7 @@ class _IncomingBanner extends StatelessWidget {
       ),
       child: Row(
         children: <Widget>[
-          Icon(Icons.arrow_upward_rounded, color: p.amber, size: 22),
+          Icon(Icons.favorite_rounded, color: p.amber, size: 22),
           const SizedBox(width: Insets.md),
           Expanded(
             child: Text(

@@ -60,10 +60,7 @@ test('four UPs per place per night', async (t) => {
     assert.equal(res.status, 200);
     assert.equal(res.body.outcome, 'matched');
     assert.equal(res.body.upQuota.remaining, 0);
-    // A match closes the room for both until one of them says "not a match".
-    const blocked = await up(me, others[4]);
-    assert.equal(blocked.status, 403);
-    assert.equal(blocked.body.error, 'in_a_date');
+    // A match holds nobody until someone replies (December 2026).
     const no = await s.call('POST', `/matches/${res.body.match.id}/decision`, {
       token: me.token,
       body: { choice: 'no' },

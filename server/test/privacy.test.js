@@ -36,6 +36,7 @@ test('privacy and safety', async (t) => {
         'bio',
         'firstName',
         'id',
+        'inChat',
         'note',
         'photoVerified',
         'pendingVerification',

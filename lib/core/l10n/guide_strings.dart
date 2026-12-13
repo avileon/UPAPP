@@ -18,8 +18,8 @@ extension GuideStrings on AppStrings {
       );
   String get guidePage2Title => _t('ראיתם מישהו באפליקציה?', 'Saw someone in the app?');
   String get guidePage2Body => _t(
-        'זהו אותו במקום. תראו אם האנרגיה מתאימה לכם — אם כן, שלחו UP ותמתינו לתגובה.',
-        'Spot them in the room. See if the energy is right — if so, send an UP and wait for a reply.',
+        'זהו אותו במקום. תראו אם האנרגיה מתאימה לכם — אם כן, שלחו Wink ותמתינו לתגובה.',
+        'Spot them in the room. See if the energy is right — if so, send a Wink and wait for a reply.',
       );
   String get guidePage3Title => _t('התקבלה תגובה הדדית.', 'It\'s mutual.');
   String get guidePage3Body => _t(
@@ -38,19 +38,19 @@ extension GuideStrings on AppStrings {
         'Press GO LIVE and choose "around me" or scan the place\'s QR. Only then do you see who is here — and only then do they see you.',
       );
   String get hintRoom => _t(
-        'אלה האנשים שנמצאים איתך עכשיו. לחיצה על תמונה פותחת את הפרופיל, החלקה — הבא בתור, וכפתור ה-UP שולח.',
-        'These are the people here with you now. Tap a photo for the profile, swipe for the next one, and the UP button sends.',
+        'אלה האנשים שנמצאים איתך עכשיו. לחיצה על תמונה פותחת את הפרופיל, החלקה — הבא בתור, וכפתור ה-Wink שולח.',
+        'These are the people here with you now. Tap a photo for the profile, swipe for the next one, and the Wink button sends.',
       );
   String get hintChats => _t(
-        'כששניכם שולחים UP — יש Match והוא מופיע כאן. הצ\'אט נמשך 10 דקות מהתשובה הראשונה.',
-        'When you both send an UP it\'s a Match, and it shows up here. The chat lasts 10 minutes from the first reply.',
+        'כששניכם שולחים Wink — יש Match והוא מופיע כאן. הצ\'אט נמשך 10 דקות מהתשובה הראשונה.',
+        'When you both send a Wink it\'s a Match, and it shows up here. The chat lasts 10 minutes from the first reply.',
       );
   String get hintChat => _t(
         'יש לכם 10 דקות. כשהן נגמרות כל אחד בוחר: נפגשים, מדברים בטלפון או ממשיכים הלאה.',
         'You have 10 minutes. When they\'re up you each choose: meet, talk on the phone, or move on.',
       );
   String get hintMe => _t(
-        'כאן התמונות, האימות והכרטיס הדיגיטלי שלך. תמונות אמיתיות = יותר UP.',
-        'Your photos, verification and digital card live here. Real photos = more UPs.',
+        'כאן התמונות, האימות והכרטיס הדיגיטלי שלך. תמונות אמיתיות = יותר Wink.',
+        'Your photos, verification and digital card live here. Real photos = more Winks.',
       );
 }

@@ -41,6 +41,10 @@ abstract interface class InteractionRepository {
   /// Maps to `POST /likes/:userId`.
   Future<UpResult> sendUp(String personId);
 
+  /// Maps to `DELETE /likes/:userId` — takes back an UP that has not become
+  /// a match. The place's nightly allowance is not given back.
+  Future<void> withdrawUp(String personId);
+
   /// Local-only. A pass hides someone for the rest of this live session and is
   /// never reported to them.
   void pass(String personId);

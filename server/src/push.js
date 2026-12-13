@@ -81,7 +81,7 @@ export function notifyMatch(store, { recipientId, otherName, matchId }) {
     deliver(store, recipientId, {
       kind: 'match',
       title: 'AppDate',
-      body: otherName ? `${otherName} — It’s an UP!` : 'It’s an UP!',
+      body: otherName ? `${otherName} — It’s a Match! 😉` : 'It’s a Match! 😉',
       matchId,
     }),
   );
@@ -96,7 +96,7 @@ export function notifyIncomingUp(store, { recipientId }) {
     deliver(store, recipientId, {
       kind: 'up',
       title: 'AppDate',
-      body: 'מישהו כאן שלח לך UP! ⬆',
+      body: 'מישהו כאן שלח לך Wink! 😉',
     }),
   );
 }

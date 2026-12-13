@@ -78,6 +78,11 @@ class MockInteractionRepository implements InteractionRepository {
     return const UpResult(UpOutcome.recorded);
   }
 
+  @override
+  Future<void> withdrawUp(String personId) async {
+    _sentUpIds.remove(personId);
+  }
+
   /// The unique-per-pair guard. In Postgres this is a unique constraint on the
   /// ordered pair; here it is a lookup, and the test suite holds it honest.
   MatchThread _createMatch(String personId) {

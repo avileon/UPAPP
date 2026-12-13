@@ -1,4 +1,3 @@
-import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 
@@ -131,11 +130,13 @@ class UpNavBar extends StatelessWidget {
       minimum: const EdgeInsets.fromLTRB(14, 0, 14, 14),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(24),
-        child: BackdropFilter(
-          filter: ui.ImageFilter.blur(sigmaX: 18, sigmaY: 18),
+        // No BackdropFilter: re-blurring everything behind the bar on every
+        // frame was one of the largest battery costs on the web build. A
+        // nearly opaque fill looks the same on the dark background.
+        child: KeyedSubtree(
           child: Container(
           decoration: BoxDecoration(
-            color: p.surfaceHigh.withValues(alpha: 0.82),
+            color: p.surfaceHigh.withValues(alpha: 0.96),
             borderRadius: BorderRadius.circular(24),
             border: Border.all(color: p.foreground.withValues(alpha: 0.08)),
           ),

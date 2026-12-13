@@ -7,6 +7,7 @@ import 'package:image_picker/image_picker.dart';
 import '../../core/l10n/app_localizations.dart';
 import '../../core/l10n/app_strings.dart';
 import '../../core/l10n/dating_strings.dart';
+import '../../core/l10n/qa_strings.dart';
 import '../../core/theme/palette.dart';
 import '../../core/theme/tokens.dart';
 import '../../domain/entities/user_profile.dart';
@@ -30,6 +31,88 @@ class PhotosSetupScreen extends StatefulWidget {
 class _PhotosSetupScreenState extends State<PhotosSetupScreen> {
   final ImagePicker _picker = ImagePicker();
   bool _busy = false;
+
+  bool get _onboarding =>
+      ModalRoute.of(context)?.settings.arguments == Routes.onboarding;
+
+  /// "Continue". Editing from "Me": back. Signing up: at least one photo,
+  /// then the face check — offered, not forced (Avi, 13.12.2026: "with the
+  /// face check, but if it does not work, let them through"). Whatever
+  /// happens there, sign-up ends on the short guide and then the app. The
+  /// server gives a new account 48 hours to pass.
+  Future<void> _continue(int photoCount) async {
+    final NavigatorState navigator = Navigator.of(context);
+    if (!_onboarding) {
+      navigator.pop();
+      return;
+    }
+    final AppStrings s = context.strings;
+    if (photoCount == 0) {
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(s.quickPhotoNeeded)));
+      return;
+    }
+    final bool? verifyNow = await showModalBottomSheet<bool>(
+      context: context,
+      isScrollControlled: true,
+      builder: (BuildContext sheet) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(
+            Insets.screen,
+            Insets.lg,
+            Insets.screen,
+            Insets.lg,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: <Widget>[
+              Icon(Icons.face_retouching_natural_rounded,
+                  size: 40, color: sheet.palette.cyan),
+              const SizedBox(height: Insets.sm),
+              Text(
+                s.quickVerifyTitle,
+                textAlign: TextAlign.center,
+                style: Theme.of(sheet)
+                    .textTheme
+                    .titleLarge
+                    ?.copyWith(fontWeight: FontWeight.w800),
+              ),
+              const SizedBox(height: Insets.md),
+              Text(s.quickVerifyBody,
+                  style: Theme.of(sheet).textTheme.bodyLarge),
+              const SizedBox(height: Insets.lg),
+              UpButton(
+                label: s.quickVerifyNow,
+                icon: Icons.photo_camera_front_rounded,
+                onPressed: () => Navigator.of(sheet).pop(true),
+              ),
+              const SizedBox(height: Insets.sm),
+              UpButton(
+                label: s.quickVerifyLater,
+                style: UpButtonStyle.quiet,
+                onPressed: () => Navigator.of(sheet).pop(false),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    if (verifyNow == null || !mounted) {
+      return;
+    }
+    if (verifyNow) {
+      // Pass, review or fail — all three continue into the app.
+      await navigator.pushNamed(Routes.verify);
+    }
+    if (!mounted) {
+      return;
+    }
+    await navigator.pushNamedAndRemoveUntil(
+      Routes.howItWorks,
+      (Route<dynamic> r) => false,
+    );
+  }
 
   /// Picks a photo and uploads it.
   ///
@@ -230,7 +313,7 @@ class _PhotosSetupScreenState extends State<PhotosSetupScreen> {
               Text(s.photosTitle,
                   style: Theme.of(context).textTheme.headlineLarge),
               const SizedBox(height: Insets.sm),
-              Text(s.photosFourBody,
+              Text(_onboarding ? s.quickPhotoHint : s.photosFourBody,
                   style: Theme.of(context).textTheme.bodyMedium),
               const SizedBox(height: Insets.xl),
               Expanded(
@@ -300,8 +383,7 @@ class _PhotosSetupScreenState extends State<PhotosSetupScreen> {
                 ),
               UpButton(
                 label: s.cont,
-                onPressed: () =>
-                    Navigator.of(context).pushNamed(Routes.permissions),
+                onPressed: _busy ? null : () => _continue(keys.length),
               ),
               const SizedBox(height: Insets.lg),
             ],

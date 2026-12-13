@@ -1,4 +1,7 @@
 import 'dart:async';
+import 'dart:convert';
+
+import '../../core/foreground.dart';
 
 import '../../domain/entities/match_thread.dart';
 import '../../domain/entities/message.dart';
@@ -55,14 +58,33 @@ class ApiInteractionRepository implements InteractionRepository {
     if (_poll != null) {
       return;
     }
+    Foreground.instance.active.addListener(_onForeground);
     _poll = Timer.periodic(_pollInterval, (_) => unawaited(refresh()));
     unawaited(_readUpTo.load().whenComplete(refresh));
   }
 
   void stopPolling() {
+    Foreground.instance.active.removeListener(_onForeground);
     _poll?.cancel();
     _poll = null;
   }
+
+  void _onForeground() {
+    if (Foreground.instance.isActive && _poll != null) {
+      unawaited(refresh());
+    }
+  }
+
+  /// Messages per thread, and the server's count they were fetched at. Only a
+  /// thread whose count changed is fetched again: before this, every poll
+  /// fetched every thread's messages — one request per match, every five
+  /// seconds.
+  final Map<String, ({int count, List<Message> messages})> _messageCache =
+      <String, ({int count, List<Message> messages})>{};
+
+  /// What the last emitted list looked like, so an unchanged poll does not
+  /// rebuild every screen that listens.
+  String _lastSignature = '';
 
   @override
   Set<String> get passedIds => Set<String>.unmodifiable(_passedIds);
@@ -96,7 +118,7 @@ class ApiInteractionRepository implements InteractionRepository {
       if (outcome == 'matched' && match.isNotEmpty) {
         // Pull the real thread rather than synthesising one, so the match the
         // UI opens is the same object every later poll will update.
-        await refresh();
+        await refresh(force: true);
         final MatchThread? thread = _matchById(ApiMappers.string(match['id']));
         return UpResult(UpOutcome.matched, thread, quota, true);
       }
@@ -148,7 +170,7 @@ class ApiInteractionRepository implements InteractionRepository {
             : trimmed,
       },
     );
-    await refresh();
+    await refresh(force: true);
   }
 
   @override
@@ -168,7 +190,12 @@ class ApiInteractionRepository implements InteractionRepository {
         rethrow;
       }
     }
-    await refresh();
+    await refresh(force: true);
+  }
+
+  @override
+  Future<void> withdrawUp(String personId) async {
+    await _client.delete('/likes/$personId');
   }
 
   @override
@@ -177,20 +204,20 @@ class ApiInteractionRepository implements InteractionRepository {
       '/matches/$matchId/decision',
       <String, dynamic>{'choice': choice},
     );
-    await refresh();
+    await refresh(force: true);
   }
 
   @override
   Future<void> unmatch(String matchId) async {
     await _client.post('/matches/$matchId/unmatch');
-    await refresh();
+    await refresh(force: true);
   }
 
   @override
   Future<void> block(String personId) async {
     _blockedIds.add(personId);
     await _client.post('/users/$personId/block');
-    await refresh();
+    await refresh(force: true);
   }
 
   @override
@@ -241,8 +268,8 @@ class ApiInteractionRepository implements InteractionRepository {
   /// Fetching every thread's messages on every tick is fine at the scale a
   /// person actually has matches, and it keeps the chat screen correct without
   /// a notion of "the open thread" leaking down into the data layer.
-  Future<void> refresh() async {
-    if (_inFlight) {
+  Future<void> refresh({bool force = false}) async {
+    if (_inFlight || (!force && !Foreground.instance.isActive)) {
       return;
     }
     _inFlight = true;
@@ -264,7 +291,16 @@ class ApiInteractionRepository implements InteractionRepository {
           people.add(ApiMappers.nearbyPerson(person));
         }
 
-        final List<Message> messages = await _messagesFor(id, now);
+        final int count = ApiMappers.integer(json['messageCount']);
+        final ({int count, List<Message> messages})? cached =
+            _messageCache[id];
+        final List<Message> messages;
+        if (cached != null && cached.count == count) {
+          messages = cached.messages;
+        } else {
+          messages = await _messagesFor(id, now);
+          _messageCache[id] = (count: messages.length, messages: messages);
+        }
         threads.add(
           ApiMappers.matchThread(
             json,
@@ -284,9 +320,20 @@ class ApiInteractionRepository implements InteractionRepository {
       );
 
       _onPeople?.call(people);
+      _messageCache.removeWhere(
+        (String id, _) => !threads.any((MatchThread t) => t.id == id),
+      );
+      final String signature = jsonEncode(<Object>[
+        raw,
+        threads.map((MatchThread t) => t.isUnread).toList(),
+      ]);
+      final bool changed = force || signature != _lastSignature;
+      _lastSignature = signature;
       _matches = List<MatchThread>.unmodifiable(threads);
       _readUpTo.retainOnly(threads.map((MatchThread t) => t.id));
-      _emit();
+      if (changed) {
+        _emit();
+      }
     } on ApiException catch (_) {
       // A dropped tunnel must not empty the list that is already on screen.
     } finally {

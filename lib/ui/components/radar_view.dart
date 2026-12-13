@@ -45,13 +45,20 @@ class _RadarViewState extends State<RadarView>
   @override
   void didUpdateWidget(RadarView oldWidget) {
     super.didUpdateWidget(oldWidget);
-    _syncAnimation();
+    _syncAnimation(oldWidget);
   }
 
-  void _syncAnimation() {
+  /// A few sweeps when Live starts and one more whenever someone new shows
+  /// up — not forever. A radar that sweeps endlessly repaints at the display's
+  /// refresh rate for the whole night and drains the battery.
+  void _syncAnimation([RadarView? old]) {
     if (widget.isLive) {
-      if (!_controller.isAnimating) {
-        _controller.repeat();
+      final bool started = old == null || !old.isLive;
+      final bool someoneNew = old != null && widget.blipCount > old.blipCount;
+      if (started) {
+        _controller.repeat(count: 3);
+      } else if (someoneNew && !_controller.isAnimating) {
+        _controller.forward(from: 0);
       }
     } else {
       _controller.stop();

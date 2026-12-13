@@ -14,20 +14,32 @@ const PNG = Buffer.from(
   'base64',
 );
 
-test('no window just for signing up: the face check comes first', async (t) => {
+test('quick sign-up: in from the start, 48 hours to pass the face check', async (t) => {
   const s = await startTestServer();
   t.after(() => s.close());
   const area = (user) =>
     s.call('POST', '/live/start', { token: user.token, body: { durationSeconds: 1800, ...HERE } });
 
-  await t.test('brand new, never checked: refused', async () => {
+  await t.test('brand new, never checked: in, tagged, with a deadline', async () => {
     const a = await s.signUp('+972574000002', { verified: false, fresh: true });
+    assert.equal((await area(a)).status, 200);
+    const me = await s.call('GET', '/me/profile', { token: a.token });
+    const hours = (Date.parse(me.body.verificationGraceEndsAt) - Date.now()) / 3600_000;
+    assert.ok(hours > 47.9 && hours <= 48, `got ${hours}`);
+    assert.equal(me.body.pendingVerification, true);
+  });
+
+  await t.test('failed the automatic check: still in', async () => {
+    const a = await s.signUp('+972574000004', { verified: false, fresh: true });
+    s.store.recordLiveVerification(a.id, { status: 'rejected', reason: 'no_face' });
+    assert.equal((await area(a)).status, 200);
+  });
+
+  await t.test('after 48 hours without a pass: refused', async () => {
+    const a = await s.signUp('+972574000005', { verified: false }); // 72h old
     const res = await area(a);
     assert.equal(res.status, 403);
     assert.equal(res.body.error, 'verification_required');
-    const me = await s.call('GET', '/me/profile', { token: a.token });
-    assert.equal(me.body.verificationGraceEndsAt, null);
-    assert.equal(me.body.pendingVerification, false);
   });
 
   await t.test('approved: no tag, no deadline', async () => {

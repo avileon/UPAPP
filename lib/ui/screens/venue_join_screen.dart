@@ -8,12 +8,12 @@ import '../../core/theme/palette.dart';
 import '../../core/theme/tokens.dart';
 import '../../data/api/api_client.dart';
 import '../../data/api/venue_api.dart';
-import '../../data/location/location_service.dart';
 import '../../domain/entities/geo_fix.dart';
 import '../../state/app_scope.dart';
 import '../../state/live_controller.dart';
 import '../../state/session_controller.dart';
 import '../components/common.dart';
+import '../components/location_gate.dart';
 import '../components/confetti.dart';
 import '../components/up_photo.dart';
 import '../components/up_buttons.dart';
@@ -92,7 +92,6 @@ class _VenueJoinScreenState extends State<VenueJoinScreen> {
   Future<void> _join() async {
     final LiveController live = context.live;
     final SessionController session = context.session;
-    final LocationService location = context.location;
     final NavigatorState navigator = Navigator.of(context);
     final AppStrings s = context.strings;
     final VenueInfo? venue = _venue;
@@ -104,17 +103,11 @@ class _VenueJoinScreenState extends State<VenueJoinScreen> {
       _error = null;
       _phase = _Phase.locating;
     });
-    GeoFix fix;
-    try {
-      fix = await location.currentFix();
-    } on LocationException catch (error) {
-      if (!mounted) {
-        return;
+    final GeoFix? fix = await LocationGate.fix(context);
+    if (fix == null) {
+      if (mounted) {
+        setState(() => _phase = _Phase.ready);
       }
-      setState(() {
-        _error = errorText(s, error.code);
-        _phase = _Phase.ready;
-      });
       return;
     }
     if (!mounted) {

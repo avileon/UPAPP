@@ -7,9 +7,11 @@
  *   opening line nobody answered has not started anything.
  * - Seven minutes, then both choose: meet now, talk on the phone, or not a
  *   match.
- * - While a match is open, the room is closed to both people. They see only
- *   their chat, and nobody else sees them. "Not a match" (or silence past the
- *   deadlines) opens the room to both again.
+ * - While a chat is on, neither of the two can send UPs to anyone else, and
+ *   others cannot send UPs to them. December 2026: that starts at the first
+ *   *reply* — a match nobody has answered holds nobody — and the room stays
+ *   on screen for everyone, with the two tagged "in a chat".
+ *   "Not a match" (or silence past the deadlines) frees them again.
  *
  * Everything here is a pure function of the match row, its messages and the
  * two choices, so the same answer comes out of `/matches`, `/nearby/resolve`
@@ -54,7 +56,6 @@ export function dateState({ match, messages, choices, config, now = Date.now() }
   else phase = 'stale';
 
   const holdsRoom =
-    phase === 'waiting' ||
     phase === 'chatting' ||
     phase === 'deciding' ||
     ((phase === 'meet' || phase === 'phone') &&

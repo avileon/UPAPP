@@ -12,8 +12,8 @@ extension CardStrings on AppStrings {
   String get myCard => _t('כרטיס הביקור שלי', 'My card');
   String get myCardTitle => _t('הכרטיס שלך', 'Your card');
   String get myCardHint => _t(
-        'תנו לסרוק את ה-QR. מי שסורק רואה את השם והתמונה הראשית שלך, ויכול לשלוח לך UP — ונפתחת ביניכם שיחה.',
-        'Let them scan the QR. They see your first name and main photo, and can send you an UP — and a chat opens.',
+        'תנו לסרוק את ה-QR. מי שסורק רואה את השם והתמונה הראשית שלך, ויכול לשלוח לך Wink — ונפתחת ביניכם שיחה.',
+        'Let them scan the QR. They see your first name and main photo, and can send you a Wink — and a chat opens.',
       );
   String get myCardOnePerson => _t(
         'כל קוד עונה לאדם אחד ותקף ל-24 שעות. לאדם הבא — קוד חדש.',
@@ -56,10 +56,10 @@ extension CardStrings on AppStrings {
   String cardFrom(String name) =>
       _t('$name נתן/ה לך את הכרטיס שלו/ה', '$name gave you their card');
   String get cardLead => _t(
-        'רוצה להמשיך להכיר? שלח/י UP — ותיפתח לכם שיחה.',
-        'Want to keep talking? Send an UP — and a chat opens.',
+        'רוצה להמשיך להכיר? שלח/י Wink — ותיפתח לכם שיחה.',
+        'Want to keep talking? Send a Wink — and a chat opens.',
       );
-  String get cardSendUp => _t('תן UP', 'Send UP');
+  String get cardSendUp => _t('שלח Wink', 'Send a Wink');
   String get cardNotNow => _t('לא עכשיו', 'Not now');
   String get cardMatched => _t('יש Match!', 'It\'s a Match!');
   String get cardOpeningChat => _t('פותחים שיחה…', 'Opening the chat…');

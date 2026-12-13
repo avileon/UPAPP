@@ -5,11 +5,13 @@ import 'package:mobile_scanner/mobile_scanner.dart';
 
 import '../../core/l10n/app_localizations.dart';
 import '../../core/l10n/app_strings.dart';
+import '../../core/foreground.dart';
 import '../../core/l10n/dating_strings.dart';
 import '../../core/theme/palette.dart';
 import '../../core/theme/tokens.dart';
 import '../../data/api/backend_config.dart';
 import '../../data/api/venue_api.dart';
+import '../../data/device/device_info.dart';
 import '../../data/qr/qr_photo.dart';
 import '../components/common.dart';
 import '../components/up_buttons.dart';
@@ -40,10 +42,28 @@ class _QrScanScreenState extends State<QrScanScreen> {
   bool _stuck = false;
   Timer? _watchdog;
 
+  bool _closed = false;
+
   @override
   void initState() {
     super.initState();
+    Foreground.instance.active.addListener(_onForeground);
     _armWatchdog();
+  }
+
+  /// Off screen: stop the camera (the light must not stay on in a pocket).
+  /// Back: start it again — the page-level safety net has already stopped
+  /// the old stream, so a restart is needed either way.
+  void _onForeground() {
+    if (_closed || _done) {
+      return;
+    }
+    if (Foreground.instance.isActive) {
+      unawaited(_restart());
+    } else {
+      _watchdog?.cancel();
+      unawaited(_scanner.stop().catchError((Object _) {}));
+    }
   }
 
   /// Phones sometimes grant the camera and still never start the preview
@@ -64,13 +84,25 @@ class _QrScanScreenState extends State<QrScanScreen> {
   }
 
   Future<void> _restart() async {
+    if (_closed) {
+      return;
+    }
     setState(() {
       _stuck = false;
       _error = null;
     });
     try {
       await _scanner.stop();
+      if (_closed) {
+        return;
+      }
       await _scanner.start();
+      // Closed while the camera was starting: it started anyway — stop it.
+      if (_closed) {
+        await _scanner.stop();
+        stopAllCameras();
+        return;
+      }
     } catch (_) {
       // Shown by the scanner's own error state, or by the watchdog.
     }
@@ -79,8 +111,25 @@ class _QrScanScreenState extends State<QrScanScreen> {
 
   @override
   void dispose() {
+    _closed = true;
+    Foreground.instance.active.removeListener(_onForeground);
     _watchdog?.cancel();
-    _scanner.dispose();
+    // Stop first, then dispose, and once more after a beat: a start that was
+    // still in flight when the screen closed finishes after dispose and
+    // leaves the camera on (QA, December 2026 — "the camera stays open on
+    // some phones"). The page-level net then stops whatever is left.
+    final MobileScannerController scanner = _scanner;
+    unawaited(() async {
+      try {
+        await scanner.stop();
+      } catch (_) {}
+      try {
+        await scanner.dispose();
+      } catch (_) {}
+      stopAllCameras();
+      await Future<void>.delayed(const Duration(milliseconds: 1500));
+      stopAllCameras();
+    }());
     _typed.dispose();
     super.dispose();
   }

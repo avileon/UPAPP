@@ -108,14 +108,14 @@ abstract final class MockData {
 
   static const List<String> cannedRepliesHe = <String>[
     'היי! ראיתי אותך ליד הבר',
-    'אוקיי, אז שנינו עשינו UP. מביך או מגניב?',
+    'אוקיי, אז שנינו שלחנו Wink. מביך או מגניב?',
     'אתה עדיין פה?',
     'מה שותים?',
   ];
 
   static const List<String> cannedRepliesEn = <String>[
     'Hey! I saw you by the bar',
-    'So we both sent an UP. Awkward or great?',
+    'So we both sent a Wink. Awkward or great?',
     'Are you still here?',
     'What are you drinking?',
   ];

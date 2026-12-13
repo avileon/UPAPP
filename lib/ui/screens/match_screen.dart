@@ -131,14 +131,10 @@ class _MatchScreenState extends State<MatchScreen>
                             ),
                           ],
                         ),
-                        child: Text(
-                          'UP',
+                        child: const Text(
+                          '😉',
                           textDirection: TextDirection.ltr,
-                          style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                                color: p.onAmber,
-                                fontWeight: FontWeight.w900,
-                                fontSize: 17,
-                              ),
+                          style: TextStyle(fontSize: 26),
                         ),
                       ),
                     ),

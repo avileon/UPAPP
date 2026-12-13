@@ -148,6 +148,7 @@ abstract final class ApiMappers {
       note: string(json['note']),
       isSelfieVerified: json['selfieVerified'] == true,
       isPendingVerification: json['pendingVerification'] == true,
+      inChat: json['inChat'] == true,
     );
   }
 

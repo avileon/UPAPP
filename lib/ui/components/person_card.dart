@@ -173,7 +173,7 @@ class PersonCard extends StatelessWidget {
                       borderRadius: BorderRadius.circular(Radii.pill),
                     ),
                     child: Text(
-                      'UP',
+                      'Wink',
                       style: TextStyle(
                         color: p.onAmber,
                         fontSize: 10,

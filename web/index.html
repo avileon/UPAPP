@@ -91,6 +91,39 @@
     #up-install .yes { background: #ff3d8b; color: #fff; }
     #up-install .no { background: transparent; color: #ad9fc2; }
   </style>
+  <!--
+    Camera safety net (QA, December 2026). On some phones the camera light
+    stayed on after leaving the QR scanner or the face check: a stream started
+    a moment after its screen was closed was never stopped. Every stream the
+    app opens is remembered here, and all of them are stopped when the app
+    leaves the screen, when the page goes away, and whenever the app asks
+    (window.appdateStopCameras(), called by every camera screen on close).
+  -->
+  <script>
+    (function () {
+      var md = navigator.mediaDevices;
+      if (!md || !md.getUserMedia) return;
+      var live = [];
+      var original = md.getUserMedia.bind(md);
+      md.getUserMedia = function (constraints) {
+        return original(constraints).then(function (stream) {
+          if (constraints && constraints.video) live.push(stream);
+          return stream;
+        });
+      };
+      function stopAll() {
+        live.forEach(function (stream) {
+          stream.getTracks().forEach(function (t) { try { t.stop(); } catch (e) {} });
+        });
+        live = [];
+      }
+      window.appdateStopCameras = stopAll;
+      document.addEventListener('visibilitychange', function () {
+        if (document.visibilityState === 'hidden') stopAll();
+      });
+      window.addEventListener('pagehide', stopAll);
+    })();
+  </script>
 </head>
 <body>
   <div id="up-splash" dir="rtl" role="status" aria-live="polite">

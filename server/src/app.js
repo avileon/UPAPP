@@ -117,19 +117,40 @@ function visiblePhotos(store, userId, profile) {
 /**
  * Until when a not-yet-approved account may use everything (ms), or null.
  *
- * There is no window just for signing up: going Live needs the face check
- * first. The window opens only when that check was borderline and went to a
- * human — 24 hours from then, because the doubt is ours, not theirs. It closes
- * the moment the reviewer decides.
+ * Two windows, the later one wins:
+ *
+ * - New account (13.12.2026, quick sign-up): `newAccountGraceHours` from
+ *   sign-up. The face check is offered during sign-up, and failing or
+ *   skipping it does not keep anyone out — the window does the waiting.
+ * - Sent to a human: `verificationGraceHours` from the moment a borderline
+ *   check went to review, whatever the account's age — the doubt is ours.
+ *
+ * A reviewer's "no" closes both at once. An automatic "no" does not: that is
+ * the case the new-account window exists for.
  */
 function graceEndsAt(store, user, now = Date.now()) {
-  const hours = config.live.verificationGraceHours;
-  if (!user || !(hours > 0) || store.isSelfieVerified(user.id)) return null;
+  if (!user || store.isSelfieVerified(user.id)) return null;
+  const latest = store.latestVerification(user.id);
+  // Decided later than it was filed = a person looked at it.
+  const rejectedByReviewer =
+    latest?.status === 'rejected' &&
+    latest.decided_at !== null &&
+    latest.decided_at !== latest.created_at;
+  if (rejectedByReviewer) return null;
+
+  let ends = null;
+  const signupHours = config.live.newAccountGraceHours;
+  const created = Date.parse(user.created_at ?? '');
+  if (signupHours > 0 && !Number.isNaN(created)) {
+    ends = created + signupHours * 3600_000;
+  }
+  const reviewHours = config.live.verificationGraceHours;
   const reviewFrom = Date.parse(user.review_grace_from ?? '');
-  if (Number.isNaN(reviewFrom)) return null;
-  if (store.latestVerification(user.id)?.status !== 'pending') return null;
-  const ends = reviewFrom + hours * 3600_000;
-  return ends > now ? ends : null;
+  if (reviewHours > 0 && !Number.isNaN(reviewFrom) && latest?.status === 'pending') {
+    const reviewEnds = reviewFrom + reviewHours * 3600_000;
+    ends = ends === null ? reviewEnds : Math.max(ends, reviewEnds);
+  }
+  return ends !== null && ends > now ? ends : null;
 }
 
 /** Verified, or still inside the new-account grace window. */
@@ -712,7 +733,9 @@ export function createApp({
     const profile = store.findProfile(user.id);
     const seen = new Set([user.id]);
     const people = [];
-    // On a match: the room is closed. Only the person you matched with.
+    // While you are in a chat the room stays on screen (Avi, 13.12.2026) —
+    // it used to empty for both people. Sending UPs is what stays locked
+    // (`in_a_date` / `person_unavailable` in POST /likes).
     const hold = roomHold(user.id);
 
     /** One gate, whichever channel found them. */
@@ -722,8 +745,9 @@ export function createApp({
 
       const other = store.findUser(otherId);
       if (!other) return;
-      if (hold && otherId !== hold.partnerId) return;
-      if (!hold && roomHold(otherId)) return;
+      // In a chat with someone else: still shown, tagged.
+      const theirHold = roomHold(otherId);
+      const inChat = theirHold !== null && theirHold.partnerId !== user.id;
       if (store.isBlockedEitherWay(user.id, otherId)) return;
       // Hidden for this visit. Back next time.
       if (live.hasHidden(user.id, otherId)) return;
@@ -760,6 +784,8 @@ export function createApp({
         // until the page is refreshed.
         sentYouUp: store.hasLiked(otherId, user.id),
         youSentUp: store.hasLiked(user.id, otherId),
+        // Busy with someone else right now: shown, not available.
+        inChat,
       });
     };
 

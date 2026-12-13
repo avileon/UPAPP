@@ -70,10 +70,10 @@ class _OtpScreenState extends State<OtpScreen> {
     }
     // A returning user already has a profile; sending them back through setup
     // would ask them to retype what the server just handed back.
+    final bool returning = context.session.profile?.firstName.isNotEmpty ?? false;
     await Navigator.of(context).pushNamed(
-      context.session.profile?.firstName.isNotEmpty ?? false
-          ? Routes.main
-          : Routes.profileSetup,
+      returning ? Routes.main : Routes.profileSetup,
+      arguments: returning ? null : Routes.onboarding,
     );
   }
 

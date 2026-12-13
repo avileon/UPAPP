@@ -163,6 +163,7 @@ test('venue presence', async (t) => {
         'bio',
         'firstName',
         'id',
+        'inChat',
         'note',
         'photoVerified',
         'pendingVerification',
