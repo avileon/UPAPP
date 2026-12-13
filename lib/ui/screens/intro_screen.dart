@@ -190,12 +190,14 @@ class _AgeGate extends StatelessWidget {
                       Icon(Icons.arrow_downward_rounded,
                           size: 18, color: p.amber),
                       const SizedBox(width: Insets.xs),
-                      Text(
-                        hint,
-                        style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                              color: p.amber,
-                              fontWeight: FontWeight.w700,
-                            ),
+                      Flexible(
+                        child: Text(
+                          hint,
+                          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                                color: p.amber,
+                                fontWeight: FontWeight.w700,
+                              ),
+                        ),
                       ),
                     ],
                   ),

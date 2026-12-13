@@ -45,7 +45,7 @@ void main() {
       (WidgetTester tester) async {
     await bootApp(tester);
 
-    expect(find.text('UP'), findsOneWidget);
+    expect(find.text('AppDate'), findsOneWidget);
     expect(find.text(AppStrings.he.tagline), findsOneWidget);
 
     await reachSplashCta(tester);
@@ -60,7 +60,7 @@ void main() {
   testWidgets('Hebrew lays out right to left', (WidgetTester tester) async {
     await bootApp(tester);
 
-    final BuildContext context = tester.element(find.text('UP'));
+    final BuildContext context = tester.element(find.text('AppDate'));
 
     expect(Directionality.of(context), TextDirection.rtl);
   });

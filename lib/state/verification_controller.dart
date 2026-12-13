@@ -53,6 +53,23 @@ class PoseChallenge {
 /// would be a claim this system cannot back, and a badge that cannot be backed
 /// is worse than none — people trust it.
 class VerificationController extends ChangeNotifier {
+  bool _disposed = false;
+
+  /// A refresh started by [submit] can land after the screen that owned this
+  /// controller has gone. Saying so to nobody must not throw.
+  @override
+  void notifyListeners() {
+    if (!_disposed) {
+      super.notifyListeners();
+    }
+  }
+
+  @override
+  void dispose() {
+    _disposed = true;
+    super.dispose();
+  }
+
   VerificationController({required ApiClient client}) : _client = client;
 
   final ApiClient _client;
